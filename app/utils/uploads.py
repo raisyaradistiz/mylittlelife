@@ -2,6 +2,7 @@ import os
 import uuid
 from io import BytesIO
 from flask import current_app
+from flask_login import current_user
 from PIL import Image, UnidentifiedImageError
 from werkzeug.datastructures import FileStorage
 from werkzeug.utils import secure_filename
@@ -37,6 +38,18 @@ def save_uploaded_image(file_storage: FileStorage | None, subfolder: str) -> str
     ext = original.rsplit(".", 1)[1].lower() if "." in original else "png"
     unique_name = f"{uuid.uuid4().hex}.{ext}"
 
+    if os.environ.get("VERCEL"):
+        from vercel.blob import sync as blob
+
+        blob_path = f"users/{current_user.id}/{subfolder}/{unique_name}"
+        blob.put_blob(
+            blob_path,
+            raw_bytes,
+            access="private",
+            content_type=Image.MIME.get(img.format, "application/octet-stream"),
+        )
+        return blob_path
+
     upload_root = current_app.config["UPLOAD_FOLDER"]
     target_dir = os.path.join(upload_root, subfolder)
     os.makedirs(target_dir, exist_ok=True)
@@ -49,7 +62,16 @@ def save_uploaded_image(file_storage: FileStorage | None, subfolder: str) -> str
 
 
 def delete_uploaded_image(relative_path: str | None) -> None:
-    """Delete an uploaded file safely if it lives inside UPLOAD_FOLDER."""
+    """Delete an uploaded file from local storage or Vercel Blob."""
+    if relative_path and relative_path.startswith("users/") and os.environ.get("VERCEL"):
+        try:
+            from vercel.blob import sync as blob
+
+            blob.delete_blob(relative_path)
+        except Exception:
+            current_app.logger.exception("Unable to delete private image from Blob storage")
+        return
+
     if not relative_path or not relative_path.startswith("uploads/"):
         return
 

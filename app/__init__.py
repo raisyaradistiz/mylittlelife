@@ -1,6 +1,6 @@
 import os
-from flask import Flask, flash, redirect, render_template, request, url_for
-from flask_login import current_user
+from flask import Flask, Response, abort, flash, redirect, render_template, request, url_for
+from flask_login import current_user, login_required
 from markupsafe import Markup, escape
 from sqlalchemy import event
 from sqlalchemy.engine import Engine
@@ -26,10 +26,11 @@ def create_app(config_name: str | None = None) -> Flask:
     app = Flask(__name__)
     app.config.from_object(config_by_name.get(config_name, config_by_name["default"]))
 
-    # Ensure upload directories exist
-    upload_root = app.config["UPLOAD_FOLDER"]
-    for sub in ("avatars", "wishlist", "collections", "journal"):
-        os.makedirs(os.path.join(upload_root, sub), exist_ok=True)
+    # Local uploads are for development. Vercel deployments use persistent Blob storage.
+    if not os.environ.get("VERCEL"):
+        upload_root = app.config["UPLOAD_FOLDER"]
+        for sub in ("avatars", "wishlist", "collections", "journal"):
+            os.makedirs(os.path.join(upload_root, sub), exist_ok=True)
 
     db.init_app(app)
     login_manager.init_app(app)
@@ -43,10 +44,30 @@ def create_app(config_name: str | None = None) -> Flask:
                 cursor.execute("PRAGMA foreign_keys=ON")
                 cursor.close()
 
-        if not app.config.get("TESTING"):
-            with app.app_context():
-                from app import models as _models  # noqa: F401
-                db.create_all()
+    if not app.config.get("TESTING"):
+        with app.app_context():
+            from app import models as _models  # noqa: F401
+            db.create_all()
+
+    @app.get("/static/users/<path:blob_path>")
+    @login_required
+    def private_upload(blob_path):
+        if not blob_path.startswith(f"{current_user.id}/"):
+            abort(404)
+        try:
+            from vercel.blob import sync as blob
+
+            result = blob.get_blob(f"users/{blob_path}", access="private")
+        except Exception:
+            app.logger.exception("Unable to read private image from Blob storage")
+            abort(404)
+        if result is None:
+            abort(404)
+        return Response(
+            result.body,
+            mimetype=result.metadata.content_type or "application/octet-stream",
+            headers={"Cache-Control": "private, max-age=300"},
+        )
 
     # Register blueprints
     app.register_blueprint(auth_bp)

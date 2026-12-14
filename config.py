@@ -10,7 +10,14 @@ def build_database_uri() -> str:
     """Build SQLAlchemy database URI (SQLite or MySQL) from environment variables."""
     direct_url = os.environ.get("DATABASE_URL")
     if direct_url:
+        if direct_url.startswith("postgres://"):
+            return direct_url.replace("postgres://", "postgresql+psycopg://", 1)
+        if direct_url.startswith("postgresql://"):
+            return direct_url.replace("postgresql://", "postgresql+psycopg://", 1)
         return direct_url
+
+    if os.environ.get("VERCEL"):
+        raise RuntimeError("Set DATABASE_URL to a hosted database in Vercel project settings.")
 
     engine = os.environ.get("DB_ENGINE", "sqlite").strip().lower()
     if engine == "sqlite":
@@ -35,6 +42,8 @@ class Config:
     """Base application configuration."""
 
     SECRET_KEY = os.environ.get("SECRET_KEY") or "dev-fallback-key-replace-in-production"
+    if os.environ.get("VERCEL") and not os.environ.get("SECRET_KEY"):
+        raise RuntimeError("Set SECRET_KEY in Vercel project settings before deploying.")
     SQLALCHEMY_DATABASE_URI = _DATABASE_URI
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ENGINE_OPTIONS = (
@@ -46,7 +55,8 @@ class Config:
         }
     )
 
-    MAX_CONTENT_LENGTH = int(os.environ.get("MAX_CONTENT_LENGTH", 10 * 1024 * 1024))
+    default_upload_limit = 4 * 1024 * 1024 if os.environ.get("VERCEL") else 10 * 1024 * 1024
+    MAX_CONTENT_LENGTH = int(os.environ.get("MAX_CONTENT_LENGTH", default_upload_limit))
     UPLOAD_FOLDER = os.path.join(basedir, os.environ.get("UPLOAD_FOLDER", "app/static/uploads"))
     ALLOWED_IMAGE_EXTENSIONS = {"png", "jpg", "jpeg", "gif", "webp"}
 

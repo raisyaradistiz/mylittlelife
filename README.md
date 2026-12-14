@@ -106,3 +106,14 @@ Open **http://127.0.0.1:5000** in your browser and register your personal accoun
 ```powershell
 pytest -v
 ```
+
+## Deploying to Vercel
+
+The Flask app entry point is configured in `pyproject.toml`. Before deploying:
+
+1. Connect a hosted PostgreSQL database such as Neon and make its connection URL available as `DATABASE_URL`.
+2. Create a **private** Vercel Blob store and connect it to the project so `BLOB_READ_WRITE_TOKEN` is available.
+3. Add a long random `SECRET_KEY` in the Vercel project environment variables.
+4. Import the GitHub repository in Vercel and deploy it.
+
+The app creates missing database tables on startup. Local development continues to use SQLite and local image uploads. On Vercel, uploads use private Blob storage and are served only to the signed-in owner. Uploads are limited to 4 MB to fit the default Vercel Function request limit.
