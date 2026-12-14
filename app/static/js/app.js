@@ -3,6 +3,21 @@
 
   const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute("content") || "";
 
+  // Password visibility controls on sign-in, registration, and settings forms.
+  document.querySelectorAll("[data-password-toggle]").forEach((button) => {
+    const input = document.getElementById(button.getAttribute("aria-controls"));
+    if (!input) return;
+    button.addEventListener("click", () => {
+      const showPassword = input.type === "password";
+      input.type = showPassword ? "text" : "password";
+      button.setAttribute("aria-pressed", String(showPassword));
+      button.setAttribute("aria-label", showPassword ? "Hide password" : "Show password");
+      button.setAttribute("title", showPassword ? "Hide password" : "Show password");
+      button.querySelector("[data-eye-open]")?.classList.toggle("hidden", showPassword);
+      button.querySelector("[data-eye-closed]")?.classList.toggle("hidden", !showPassword);
+    });
+  });
+
   // Toast helper
   window.showToast = function (message, category = "info") {
     const container = document.getElementById("toast-container");

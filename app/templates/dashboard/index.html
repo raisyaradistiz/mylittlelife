@@ -54,7 +54,7 @@
   </section>
 
   <!-- Summary Statistics -->
-  <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+  <section class="dashboard-summary grid grid-cols-2 lg:grid-cols-4 gap-0 rounded-3xl border border-[var(--border-soft)] bg-[var(--bg-card)]/70 p-2">
     <a href="{{ url_for('wishlist.index') }}" class="cozy-card p-5 hover:-translate-y-0.5 transition group">
       <div class="flex items-center justify-between">
         <span class="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">Wishlist</span>
@@ -108,6 +108,35 @@
         {% if today_mood %}Intensity {{ today_mood.intensity }}/5{% else %}Record how you feel today{% endif %}
       </p>
     </a>
+  </section>
+
+  <!-- Little Life Recap -->
+  <section id="little-life-recap" class="cozy-card overflow-hidden">
+    <details class="group">
+      <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 [&::-webkit-details-marker]:hidden">
+        <span class="flex min-w-0 items-center gap-3">
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-[var(--pink-soft)] text-[var(--cocoa)]"><i data-lucide="sparkles" class="h-4 w-4"></i></span>
+          <span class="min-w-0"><span class="block font-serif text-lg font-semibold text-[var(--text-main)]">{{ today.strftime('%B') }} in little moments</span><span class="block truncate text-xs text-[var(--text-muted)]">A gentle recap of this month, just for you.</span></span>
+        </span>
+        <span class="flex shrink-0 items-center gap-2 text-xs text-[var(--text-muted)]"><span class="hidden sm:inline">Open recap</span><i data-lucide="chevron-down" class="h-4 w-4 transition group-open:rotate-180"></i></span>
+      </summary>
+      <div class="border-t border-[var(--border-soft)] px-5 pb-5 pt-4">
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div class="rounded-xl bg-[var(--bg-soft)]/70 px-3 py-3"><span class="block font-serif text-2xl text-[var(--text-main)]">{{ month_recap.memories }}</span><span class="text-xs text-[var(--text-muted)]">Memories saved</span></div>
+          <div class="rounded-xl bg-[var(--bg-soft)]/70 px-3 py-3"><span class="block font-serif text-2xl text-[var(--text-main)]">{{ month_recap.plans }}</span><span class="text-xs text-[var(--text-muted)]">Calendar plans</span></div>
+          <div class="rounded-xl bg-[var(--bg-soft)]/70 px-3 py-3"><span class="block font-serif text-2xl text-[var(--text-main)]">{{ month_recap.moods }}</span><span class="text-xs text-[var(--text-muted)]">Mood check-ins</span></div>
+          <div class="rounded-xl bg-[var(--bg-soft)]/70 px-3 py-3"><span class="block font-serif text-2xl text-[var(--text-main)]">{{ month_recap.wishes_reached }}</span><span class="text-xs text-[var(--text-muted)]">Dreams reached so far</span></div>
+        </div>
+        <form action="{{ url_for('main.save_monthly_reflection') }}" method="POST" class="mt-4">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label for="monthly-reflection" class="mb-1.5 block text-sm font-medium text-[var(--text-main)]">A little note to remember this month</label>
+          <div class="flex flex-col gap-2 sm:flex-row sm:items-end">
+            <textarea id="monthly-reflection" name="reflection" rows="2" maxlength="1500" placeholder="What felt special, small, or very you?" class="cozy-input w-full resize-y rounded-xl px-3.5 py-2.5 text-sm">{{ monthly_reflection.reflection if monthly_reflection else '' }}</textarea>
+            <button type="submit" class="cozy-btn-secondary inline-flex shrink-0 items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium"><i data-lucide="bookmark-check" class="h-4 w-4"></i> Save note</button>
+          </div>
+        </form>
+      </div>
+    </details>
   </section>
 
   <!-- Main Grid: Left 8 cols, Right 4 cols -->

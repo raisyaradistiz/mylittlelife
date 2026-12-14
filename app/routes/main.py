@@ -1,14 +1,16 @@
 import calendar as pycal
 import random
-from datetime import date, datetime
-from flask import Blueprint, redirect, render_template, request, url_for
+from datetime import date, datetime, timedelta
+from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 from sqlalchemy import or_
 
+from app.extensions import db
 from app.models.collection import CollectionCategory, CollectionItem
 from app.models.event import PersonalEvent
 from app.models.journal import JournalEntry, JournalPhoto
 from app.models.mood import MoodEntry
+from app.models.reflection import MonthlyReflection
 from app.models.wishlist import WishlistItem
 from app.utils.helpers import get_greeting
 
@@ -28,6 +30,38 @@ def dashboard():
     today = date.today()
     now = datetime.now()
     greeting = get_greeting(now.hour)
+
+    month_start = date(today.year, today.month, 1)
+    next_month_start = (
+        date(today.year + 1, 1, 1)
+        if today.month == 12
+        else date(today.year, today.month + 1, 1)
+    )
+    month_end = next_month_start - timedelta(days=1)
+    month_key = today.strftime("%Y-%m")
+    monthly_reflection = MonthlyReflection.query.filter_by(
+        user_id=current_user.id, month_key=month_key
+    ).first()
+    month_recap = {
+        "memories": JournalEntry.query.filter(
+            JournalEntry.user_id == current_user.id,
+            JournalEntry.entry_date >= month_start,
+            JournalEntry.entry_date <= month_end,
+        ).count(),
+        "plans": PersonalEvent.query.filter(
+            PersonalEvent.user_id == current_user.id,
+            PersonalEvent.event_date >= month_start,
+            PersonalEvent.event_date <= month_end,
+        ).count(),
+        "moods": MoodEntry.query.filter(
+            MoodEntry.user_id == current_user.id,
+            MoodEntry.entry_date >= month_start,
+            MoodEntry.entry_date <= month_end,
+        ).count(),
+        "wishes_reached": WishlistItem.query.filter_by(
+            user_id=current_user.id, status="Purchased"
+        ).count(),
+    }
 
     # Wishlist summary
     wishlist_all = (
@@ -156,7 +190,30 @@ def dashboard():
         month_weeks=month_weeks,
         active_dates=active_dates,
         upcoming_events=upcoming_events,
+        month_recap=month_recap,
+        monthly_reflection=monthly_reflection,
     )
+
+
+@main_bp.route("/dashboard/recap", methods=["POST"])
+@login_required
+def save_monthly_reflection():
+    month_key = date.today().strftime("%Y-%m")
+    reflection_text = (request.form.get("reflection") or "").strip()[:1500]
+    if not reflection_text:
+        flash("Add a few words to save your reflection.", "info")
+        return redirect(url_for("main.dashboard", _anchor="little-life-recap"))
+
+    reflection = MonthlyReflection.query.filter_by(
+        user_id=current_user.id, month_key=month_key
+    ).first()
+    if reflection is None:
+        reflection = MonthlyReflection(user_id=current_user.id, month_key=month_key)
+        db.session.add(reflection)
+    reflection.reflection = reflection_text
+    db.session.commit()
+    flash("Your little reflection has been saved.", "success")
+    return redirect(url_for("main.dashboard", _anchor="little-life-recap"))
 
 
 @main_bp.route("/search")

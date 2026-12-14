@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "partials/_password_toggle.html" import password_toggle %}
 {% block title %}Create Account{% endblock %}
 
 {% block auth_content %}
@@ -51,17 +52,23 @@
           <label for="password" class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
             Password
           </label>
-          <input type="password" id="password" name="password" required minlength="6"
+          <div class="relative">
+          <input type="password" id="password" name="password" autocomplete="new-password" required minlength="6"
             placeholder="Min. 6 characters"
-            class="cozy-input w-full px-4 py-2.5 rounded-xl text-sm">
+            class="cozy-input w-full px-4 py-2.5 pr-11 rounded-xl text-sm">
+          {{ password_toggle('password') }}
+          </div>
         </div>
         <div>
           <label for="confirm_password" class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
             Confirm Password
           </label>
-          <input type="password" id="confirm_password" name="confirm_password" required minlength="6"
+          <div class="relative">
+          <input type="password" id="confirm_password" name="confirm_password" autocomplete="new-password" required minlength="6"
             placeholder="Repeat password"
-            class="cozy-input w-full px-4 py-2.5 rounded-xl text-sm">
+            class="cozy-input w-full px-4 py-2.5 pr-11 rounded-xl text-sm">
+          {{ password_toggle('confirm_password') }}
+          </div>
         </div>
       </div>
 

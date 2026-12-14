@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "partials/_password_toggle.html" import password_toggle %}
 {% block title %}Sign In{% endblock %}
 
 {% block auth_content %}
@@ -68,9 +69,12 @@
           <label for="password" class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
             Password
           </label>
-          <input type="password" id="password" name="password" required
+          <div class="relative">
+          <input type="password" id="password" name="password" autocomplete="current-password" required
             placeholder="••••••••"
-            class="cozy-input w-full px-4 py-2.5 rounded-xl text-sm">
+            class="cozy-input w-full px-4 py-2.5 pr-11 rounded-xl text-sm">
+          {{ password_toggle('password') }}
+          </div>
         </div>
 
         <label class="flex items-center gap-2 text-sm text-[var(--text-muted)] cursor-pointer select-none">

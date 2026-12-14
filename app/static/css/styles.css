@@ -106,6 +106,35 @@ body {
   box-shadow: var(--shadow-soft);
 }
 
+.dashboard-summary .cozy-card {
+  box-shadow: none;
+  padding: 0.9rem;
+  background: transparent;
+  border-color: transparent;
+}
+
+.dashboard-summary .cozy-card:nth-child(odd) {
+  border-right: 1px solid var(--border-soft);
+}
+
+.dashboard-summary .cozy-card:nth-child(n + 3) {
+  border-top: 1px solid var(--border-soft);
+}
+
+@media (min-width: 1024px) {
+  .dashboard-summary .cozy-card:nth-child(odd) {
+    border-right-color: transparent;
+  }
+
+  .dashboard-summary .cozy-card:not(:last-child) {
+    border-right: 1px solid var(--border-soft);
+  }
+
+  .dashboard-summary .cozy-card:nth-child(n + 3) {
+    border-top-color: transparent;
+  }
+}
+
 .cozy-banner {
   background: linear-gradient(135deg, var(--bg-card) 0%, var(--accent-soft) 100%);
   box-shadow: var(--shadow-soft);

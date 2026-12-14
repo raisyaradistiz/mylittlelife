@@ -4,6 +4,7 @@ from app.models.collection import CollectionCategory, CollectionItem
 from app.models.journal import JournalEntry, JournalPhoto
 from app.models.mood import MoodEntry
 from app.models.event import PersonalEvent
+from app.models.reflection import MonthlyReflection
 
 __all__ = [
     "User",
@@ -15,4 +16,5 @@ __all__ = [
     "JournalPhoto",
     "MoodEntry",
     "PersonalEvent",
+    "MonthlyReflection",
 ]
