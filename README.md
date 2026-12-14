@@ -1,8 +1,8 @@
 # My Little Life
 
-> *A little space to organize the things you love.*
+> *A little home for the things you love.*
 
-**My Little Life** is a personal lifestyle organizer built with **Python Flask**, **SQLAlchemy**, **HTML**, **Tailwind CSS**, and **Vanilla JavaScript**. Its warm scrapbook-inspired design brings a private memory journal, mood check-ins, calendar plans, a wishlist and savings tracker, and Pinterest-inspired collections into one personal space. A welcoming landing page leads into the app, and the dashboard includes a simple monthly recap with a reflection users can save.
+**My Little Life** is a personal lifestyle organizer built with **Python Flask**, **SQLAlchemy**, **HTML**, **Tailwind CSS**, and **Vanilla JavaScript**. Its warm scrapbook-inspired design brings a private memory journal, mood check-ins, calendar plans, a wishlist and savings tracker, and Pinterest-inspired collections into one personal home. A welcoming landing page leads into the app, and the dashboard includes a simple monthly recap with a reflection users can save.
 
 Local development uses **SQLite** by default. The app also supports **MySQL**; the hosted version uses **PostgreSQL on Neon** and runs on **Vercel**.
 
@@ -11,6 +11,7 @@ Local development uses **SQLite** by default. The app also supports **MySQL**; t
 - **Landing page** with scrapbook artwork, gentle motion, sign-in and sign-up links, and creator social links.
 - **Dashboard** with a personalized greeting, compact activity summary, wishlist progress, recent memories and collections, a memory throwback, and a mini calendar.
 - **Little Life Recap** with this month's saved memories, calendar plans, and mood check-ins, plus wishlist dreams reached so far. Users can add and save a short monthly reflection.
+- **Weekly quests and companion** with mood and memory challenges, earned badges, and two switchable companion looks.
 - **Wishlist** with photos or image links, savings progress, priorities, statuses, target dates, favorites, search, filters, and grid/list views.
 - **Collections** with a Pinterest-inspired gallery, seven default categories, custom categories, ratings, notes, and cover images.
 - **Memory Journal** with photo-rich entries, mood tags, locations, search, filters, scrapbook and timeline views, and random memory throwbacks.

@@ -22,7 +22,7 @@
           {{ greeting }}, {{ current_user.display_name }}
         </h1>
         <p class="text-sm sm:text-base text-[var(--text-muted)] mt-1.5 max-w-xl">
-          Welcome back to your little space. Capture today's gentle moments, check in on your wishes, and curate the things you love.
+          Welcome back to your little life. Capture today's gentle moments, check in on your wishes, and curate the things you love.
         </p>
       </div>
 
@@ -108,6 +108,45 @@
         {% if today_mood %}Intensity {{ today_mood.intensity }}/5{% else %}Record how you feel today{% endif %}
       </p>
     </a>
+  </section>
+
+  <!-- Weekly quests and companion -->
+  <section class="grid gap-4 lg:grid-cols-5">
+    <div class="cozy-card relative overflow-hidden p-5 sm:p-6 lg:col-span-3">
+      <div class="pointer-events-none absolute -right-8 -top-10 h-36 w-36 rounded-full bg-[var(--pink-soft)]/60"></div>
+      <div class="relative flex items-start gap-4">
+        <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-[1.4rem] border border-[var(--border-soft)] bg-[var(--pink-soft)] text-4xl shadow-sm" data-companion-face aria-label="Your little companion">🐻</div>
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div><p class="text-[11px] font-semibold uppercase tracking-[.16em] text-[var(--accent)]">This week's little quests</p>
+              <h2 class="mt-1 font-serif text-xl font-semibold text-[var(--text-main)]">A gentle nudge for your week</h2></div>
+            <button type="button" data-companion-toggle class="rounded-full border border-[var(--border-soft)] bg-[var(--bg-card)] px-3 py-1.5 text-xs font-medium text-[var(--text-muted)] hover:bg-[var(--bg-soft)]" aria-label="Change companion appearance">Change look</button>
+          </div>
+          <p class="mt-1 text-xs text-[var(--text-muted)]">{{ week_start.strftime('%b %d') }} – {{ week_end.strftime('%b %d') }} · Your companion is cheering you on.</p>
+        </div>
+      </div>
+      <div class="relative mt-5 grid gap-3 sm:grid-cols-2">
+        {% for quest in weekly_quests %}
+        <a href="{{ quest.href }}" class="rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)]/85 p-4 transition hover:-translate-y-0.5">
+          <div class="flex items-start justify-between gap-2">
+            <div><p class="text-sm font-semibold text-[var(--text-main)]">{{ quest.title }}</p><p class="mt-1 text-xs text-[var(--text-muted)]">{{ quest.detail }}</p></div>
+            <span class="text-lg" aria-hidden="true">{{ '🏅' if quest.complete else '🌱' }}</span>
+          </div>
+          <div class="mt-3 h-2 overflow-hidden rounded-full bg-[var(--bg-soft)]"><div class="h-full rounded-full bg-[var(--accent)] transition-all" style="width: {{ (quest.progress / quest.goal * 100)|int }}%"></div></div>
+          <div class="mt-2 flex items-center justify-between text-[11px]"><span class="text-[var(--text-muted)]">{{ quest.progress }}/{{ quest.goal }} done</span><span class="font-medium {{ 'text-[var(--cocoa)]' if quest.complete else 'text-[var(--text-muted)]' }}">{{ quest.badge if quest.complete else 'Badge: ' ~ quest.badge }}</span></div>
+        </a>
+        {% endfor %}
+      </div>
+      {% if recent_badges %}
+      <div class="relative mt-4 flex flex-wrap items-center gap-2 border-t border-[var(--border-soft)] pt-3"><span class="mr-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">Badges earned</span>{% for badge in recent_badges %}<span class="inline-flex items-center gap-1 rounded-full bg-[var(--bg-soft)] px-2.5 py-1 text-[11px] text-[var(--text-main)]">🏅 {{ badge.title }}</span>{% endfor %}</div>
+      {% endif %}
+    </div>
+    <aside class="cozy-card flex flex-col items-center justify-center p-5 text-center lg:col-span-2" data-companion-card>
+      <div class="text-5xl" data-companion-large aria-hidden="true">🐻</div>
+      <p class="mt-3 font-serif text-lg font-semibold text-[var(--text-main)]" data-companion-title>Meet your little pal</p>
+      <p class="mt-1 max-w-xs text-sm text-[var(--text-muted)]" data-companion-message>{% if weekly_quests|selectattr('complete')|list|length == weekly_quests|length %}You did lovely things for yourself this week. Your pal is so proud!{% elif weekly_quests|selectattr('complete')|list|length %}A quest is complete! Your pal is celebrating with you.{% else %}Little steps count. Pick a quest whenever it feels right.{% endif %}</p>
+      <div class="mt-4 flex gap-1.5" aria-label="Two companion looks"><span class="h-1.5 w-7 rounded-full bg-[var(--accent)]"></span><span class="h-1.5 w-3 rounded-full bg-[var(--border-soft)]"></span></div>
+    </aside>
   </section>
 
   <!-- Little Life Recap -->
@@ -385,4 +424,18 @@
     </div>
   </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script>
+  (() => {
+    const faces = ['🐻', '🐰'];
+    const key = 'mll-companion-look';
+    let look = Number(localStorage.getItem(key) || 0) % faces.length;
+    const paint = () => document.querySelectorAll('[data-companion-face], [data-companion-large]').forEach(el => { el.textContent = faces[look]; });
+    paint();
+    document.querySelector('[data-companion-toggle]')?.addEventListener('click', () => { look = (look + 1) % faces.length; localStorage.setItem(key, String(look)); paint(); });
+  })();
+</script>
 {% endblock %}

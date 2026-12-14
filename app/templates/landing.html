@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}A Little Space for Your Life{% endblock %}
+{% block title %}A Little Home for Your Life{% endblock %}
 
 {% block auth_content %}
 <div class="landing-page">
@@ -9,12 +9,12 @@
       <span>my little <em>life</em></span>
     </a>
     <nav class="landing-nav-links" aria-label="Main navigation">
-      <a href="#your-space">Your space</a>
+      <a href="#your-space">Your life</a>
       <a href="#little-things">The little things</a>
     </nav>
     <div class="landing-nav-actions">
       <a class="landing-signin" href="{{ url_for('auth.login') }}">Sign in</a>
-      <a class="landing-nav-cta" href="{{ url_for('auth.register') }}">Create your space <span>↗</span></a>
+      <a class="landing-nav-cta" href="{{ url_for('auth.register') }}">Create your account <span>↗</span></a>
     </div>
   </header>
 
@@ -23,10 +23,10 @@
       <div class="hero-copy">
         <div class="hero-eyebrow"><span class="eyebrow-sparkle">✳</span> A softer place to keep it all</div>
         <h1>Your life is made of <span>little things.</span></h1>
-        <p class="hero-description">The book you want to remember. The place you want to visit. The version of you you’re becoming. Give all of it a little space of its own.</p>
+        <p class="hero-description">The book you want to remember. The place you want to visit. The version of you you’re becoming. Keep it all together in one little home.</p>
         <div class="hero-actions">
           <a class="hero-primary" href="{{ url_for('auth.register') }}">Make it yours <span>→</span></a>
-          <a class="hero-secondary" href="{{ url_for('auth.login') }}">I already have a space</a>
+          <a class="hero-secondary" href="{{ url_for('auth.login') }}">I already have an account</a>
         </div>
         <div class="hero-note"><span class="note-heart">♡</span> Just for you, at your own pace.</div>
       </div>
@@ -69,7 +69,7 @@
     </section>
 
     <section class="landing-invite">
-      <span class="invite-heart">♡</span><p>You don’t have to have it all figured out.</p><h2>Start with a little <em>space.</em></h2>
+        <span class="invite-heart">♡</span><p>You don’t have to have it all figured out.</p><h2>Start with one little <em>moment.</em></h2>
       <a class="hero-primary" href="{{ url_for('auth.register') }}">Create your little life <span>→</span></a>
       <span class="invite-footnote">A quiet corner of the internet, just for you.</span>
     </section>
@@ -78,7 +78,7 @@
     <div class="landing-footer-main">
       <div class="landing-footer-signoff">
         <a class="landing-brand" href="{{ url_for('main.index') }}"><span class="brand-mark"><i data-lucide="heart"></i></span><span>my little <em>life</em></span></a>
-        <p>A little space for the things you love.</p>
+        <p>A little home for the things you love.</p>
       </div>
       <nav class="landing-footer-nav" aria-label="Footer navigation">
         <a href="#your-space">Home</a>

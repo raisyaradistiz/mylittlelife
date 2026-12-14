@@ -5,6 +5,7 @@ from app.models.journal import JournalEntry, JournalPhoto
 from app.models.mood import MoodEntry
 from app.models.event import PersonalEvent
 from app.models.reflection import MonthlyReflection
+from app.models.quest import QuestBadge
 
 __all__ = [
     "User",
@@ -17,4 +18,5 @@ __all__ = [
     "MoodEntry",
     "PersonalEvent",
     "MonthlyReflection",
+    "QuestBadge",
 ]

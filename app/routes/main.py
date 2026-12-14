@@ -11,6 +11,7 @@ from app.models.event import PersonalEvent
 from app.models.journal import JournalEntry, JournalPhoto
 from app.models.mood import MoodEntry
 from app.models.reflection import MonthlyReflection
+from app.models.quest import QuestBadge
 from app.models.wishlist import WishlistItem
 from app.utils.helpers import get_greeting
 
@@ -30,6 +31,38 @@ def dashboard():
     today = date.today()
     now = datetime.now()
     greeting = get_greeting(now.hour)
+
+    # Small weekly quests use activities the user already records.
+    week_start = today - timedelta(days=today.weekday())
+    week_end = week_start + timedelta(days=6)
+    mood_quest_count = MoodEntry.query.filter(
+        MoodEntry.user_id == current_user.id,
+        MoodEntry.entry_date >= week_start,
+        MoodEntry.entry_date <= week_end,
+    ).count()
+    memory_quest_count = JournalEntry.query.filter(
+        JournalEntry.user_id == current_user.id,
+        JournalEntry.entry_date >= week_start,
+        JournalEntry.entry_date <= week_end,
+    ).count()
+    quests = [
+        {"key": "mood_three", "title": "Check in with yourself", "detail": "Log your mood on 3 days", "progress": min(mood_quest_count, 3), "goal": 3, "badge": "Gentle Check-in", "href": url_for("mood.index")},
+        {"key": "memory_one", "title": "Keep a little moment", "detail": "Save one journal memory", "progress": min(memory_quest_count, 1), "goal": 1, "badge": "Memory Keeper", "href": url_for("journal.create_entry")},
+    ]
+    for quest in quests:
+        if quest["progress"] >= quest["goal"] and not QuestBadge.query.filter_by(
+            user_id=current_user.id, quest_key=quest["key"], week_start=week_start
+        ).first():
+            db.session.add(QuestBadge(
+                user_id=current_user.id, quest_key=quest["key"], week_start=week_start,
+                title=quest["badge"],
+            ))
+    db.session.commit()
+    for quest in quests:
+        quest["complete"] = quest["progress"] >= quest["goal"]
+    recent_badges = QuestBadge.query.filter_by(user_id=current_user.id).order_by(
+        QuestBadge.earned_at.desc()
+    ).limit(4).all()
 
     month_start = date(today.year, today.month, 1)
     next_month_start = (
@@ -192,6 +225,10 @@ def dashboard():
         upcoming_events=upcoming_events,
         month_recap=month_recap,
         monthly_reflection=monthly_reflection,
+        weekly_quests=quests,
+        week_start=week_start,
+        week_end=week_end,
+        recent_badges=recent_badges,
     )
 
 

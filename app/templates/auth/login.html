@@ -20,7 +20,7 @@
           My Little Life
         </h1>
         <p class="mt-3 text-sm sm:text-base text-[var(--text-muted)] leading-relaxed">
-          A little space to organize the things you love — your dream wishlist, favorite collections, quiet memories, daily moods, and gentle plans.
+          A little home for the things you love — your dream wishlist, favorite collections, quiet memories, daily moods, and gentle plans.
         </p>
       </div>
 
@@ -51,7 +51,7 @@
     <!-- Right Sign In Form -->
     <div class="p-8 sm:p-10 flex flex-col justify-center">
       <h2 class="font-serif text-2xl font-semibold text-[var(--text-main)]">Welcome back</h2>
-      <p class="text-sm text-[var(--text-muted)] mt-1">Open your digital diary and cozy space.</p>
+      <p class="text-sm text-[var(--text-muted)] mt-1">Open your digital diary and cozy home.</p>
 
       <form action="{{ url_for('auth.login', next=request.args.get('next')) }}" method="POST" class="mt-6 space-y-4">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -90,7 +90,7 @@
       <p class="mt-6 text-center text-sm text-[var(--text-muted)]">
         New here?
         <a href="{{ url_for('auth.register') }}" class="font-medium text-[var(--cocoa)] underline decoration-[var(--accent)] underline-offset-4 hover:opacity-80">
-          Create your little space
+          Create your account
         </a>
       </p>
     </div>
