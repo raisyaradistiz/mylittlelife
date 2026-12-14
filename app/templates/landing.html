@@ -111,5 +111,40 @@
 .landing-footer{display:block;min-height:0;padding:31px max(5vw,24px) 19px;background:#faf7f2}.landing-footer-main{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:center;gap:24px;padding-bottom:27px}.landing-footer-signoff p{margin:9px 0 0 49px;color:#92867b;font-family:"Playfair Display",serif;font-style:italic;font-size:11px}.landing-footer-nav{display:flex;justify-content:center;gap:clamp(15px,2.5vw,36px)}.landing-footer-nav a{font-size:12px;color:#71665d;text-decoration:none}.landing-footer-nav a:hover,.landing-footer-bottom a:hover{color:#a57979}.landing-footer-socials{justify-self:end}.footer-social-label{display:block;margin-bottom:11px;text-align:right;font-size:8px;letter-spacing:1.7px;color:#a09489}.footer-social-links{display:flex;gap:17px}.footer-social-links a{display:flex;align-items:center;gap:7px;text-decoration:none;color:#6f6259;font-size:11px}.footer-social-links svg{width:16px;height:16px;stroke-width:1.7;color:#8e7770}.landing-footer-bottom{min-height:42px;border-top:1px solid #e9dfd3;padding-top:15px;display:flex;align-items:center;justify-content:space-between;gap:14px;color:#a09489;font-size:10px}.landing-footer-bottom>a{color:#74685d;text-decoration:none}.landing-footer-bottom>a span{margin-left:5px;color:#a57979}
 @media(max-width:850px){.landing-footer-main{grid-template-columns:1fr auto;row-gap:23px}.landing-footer-nav{grid-column:1/-1;grid-row:2;justify-content:flex-start;order:3;padding:15px 0 0;border-top:1px solid #e9dfd3}.landing-footer-socials{grid-column:2;grid-row:1}}
 @media(max-width:520px){.landing-footer{padding:24px 20px 16px}.landing-footer-main{grid-template-columns:1fr auto;gap:21px 8px;padding-bottom:20px}.landing-footer .landing-brand{font-size:15px}.landing-footer-signoff p{margin-left:0;font-size:10px}.landing-footer-socials{grid-column:1/-1;grid-row:2;justify-self:start}.footer-social-label{text-align:left}.footer-social-links{gap:19px}.landing-footer-nav{grid-column:1/-1;grid-row:3;gap:20px;flex-wrap:wrap;padding-top:15px}.landing-footer-nav a{font-size:11px}.landing-footer-bottom{font-size:9px;flex-wrap:wrap}.landing-footer-bottom>span:nth-child(2){order:3;width:100%}}
+.hero-art .memory-card{transform:translate3d(var(--frame-x,0px),var(--frame-y,0px),0) rotate(calc(-7deg + var(--frame-tilt,0deg)));animation:frame-gentle-float 7s ease-in-out infinite;transition:transform .45s cubic-bezier(.2,.7,.2,1);will-change:transform}.hero-art .mood-float{transform:translate3d(var(--mood-x,0px),var(--mood-y,0px),0) rotate(3deg);animation:mood-gentle-float 8s ease-in-out infinite;transition:transform .55s ease}.hero-art .wish-float{transform:translate3d(var(--wish-x,0px),var(--wish-y,0px),0) rotate(4deg);animation:wish-gentle-float 9s ease-in-out infinite;transition:transform .6s ease}.hero-art .art-sun{transform:translate3d(var(--sun-x,0px),var(--sun-y,0px),0);transition:transform .8s cubic-bezier(.2,.7,.2,1)}.hero-art .memory-card:hover{box-shadow:0 21px 52px #6652462a}.hero-art .mood-float:hover,.hero-art .wish-float:hover{box-shadow:0 13px 28px #66524624}.hero-art:hover .art-flower{animation:flower-wiggle 3.2s ease-in-out infinite alternate;transform-origin:center}
+@keyframes frame-gentle-float{0%,100%{margin-top:0}50%{margin-top:-7px}}
+@keyframes mood-gentle-float{0%,100%{margin-top:0}50%{margin-top:-4px}}
+@keyframes wish-gentle-float{0%,100%{margin-top:0}50%{margin-top:-5px}}
+@keyframes flower-wiggle{from{rotate:-5deg}to{rotate:6deg}}
+@media(prefers-reduced-motion:reduce){.hero-art .memory-card,.hero-art .mood-float,.hero-art .wish-float,.hero-art:hover .art-flower{animation:none!important;transition:none!important}.hero-art .memory-card{margin-top:0}}
 </style>
+<script>
+(() => {
+  const artwork = document.querySelector(".hero-art");
+  if (!artwork || !window.matchMedia("(hover: hover) and (pointer: fine)").matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const frame = artwork.querySelector(".memory-card");
+  const mood = artwork.querySelector(".mood-float");
+  const wish = artwork.querySelector(".wish-float");
+  const sun = artwork.querySelector(".art-sun");
+  artwork.addEventListener("pointermove", (event) => {
+    const bounds = artwork.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width * 2 - 1;
+    const y = (event.clientY - bounds.top) / bounds.height * 2 - 1;
+    frame.style.setProperty("--frame-tilt", `${(x * 1.8).toFixed(2)}deg`);
+    frame.style.setProperty("--frame-x", `${(x * 4).toFixed(1)}px`);
+    frame.style.setProperty("--frame-y", `${(y * 3).toFixed(1)}px`);
+    mood.style.setProperty("--mood-x", `${(x * -5).toFixed(1)}px`);
+    mood.style.setProperty("--mood-y", `${(y * 3).toFixed(1)}px`);
+    wish.style.setProperty("--wish-x", `${(x * 4).toFixed(1)}px`);
+    wish.style.setProperty("--wish-y", `${(y * -3).toFixed(1)}px`);
+    sun.style.setProperty("--sun-x", `${(x * 6).toFixed(1)}px`);
+    sun.style.setProperty("--sun-y", `${(y * 5).toFixed(1)}px`);
+  });
+  artwork.addEventListener("pointerleave", () => {
+    [frame, mood, wish, sun].forEach((element) => {
+      ["--frame-tilt", "--frame-x", "--frame-y", "--mood-x", "--mood-y", "--wish-x", "--wish-y", "--sun-x", "--sun-y"].forEach((name) => element.style.removeProperty(name));
+    });
+  });
+})();
+</script>
 {% endblock %}
