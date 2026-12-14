@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Sign In{% endblock %}
+
+{% block auth_content %}
+<div class="flex-1 flex items-center justify-center px-4 py-12 relative overflow-hidden">
+  <!-- Subtle organic pastel shapes -->
+  <div class="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-[var(--pink-soft)] opacity-50 blur-3xl pointer-events-none"></div>
+  <div class="absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-[var(--sage-green)] opacity-50 blur-3xl pointer-events-none"></div>
+
+  <div class="w-full max-w-4xl grid md:grid-cols-2 rounded-3xl overflow-hidden border border-[var(--border-soft)] bg-[var(--bg-card)] shadow-xl relative z-10">
+    <!-- Left Scrapbook Intro -->
+    <div class="p-8 sm:p-10 bg-[var(--bg-soft)] flex flex-col justify-between border-b md:border-b-0 md:border-r border-[var(--border-soft)]">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--bg-card)] border border-[var(--border-soft)] text-xs text-[var(--text-muted)] mb-6">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[var(--accent)]"></i>
+          Personal Lifestyle Organizer
+        </div>
+        <h1 class="font-serif text-3xl sm:text-4xl font-semibold text-[var(--text-main)] leading-snug">
+          My Little Life
+        </h1>
+        <p class="mt-3 text-sm sm:text-base text-[var(--text-muted)] leading-relaxed">
+          A little space to organize the things you love — your dream wishlist, favorite collections, quiet memories, daily moods, and gentle plans.
+        </p>
+      </div>
+
+      <div class="mt-8 grid grid-cols-2 gap-3 text-xs">
+        <div class="p-3.5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-soft)]">
+          <i data-lucide="gift" class="w-4 h-4 text-[var(--accent)] mb-1.5"></i>
+          <p class="font-medium text-[var(--text-main)]">Dream Wishlist</p>
+          <p class="text-[var(--text-muted)] mt-0.5">Track savings & goals</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-soft)]">
+          <i data-lucide="book-heart" class="w-4 h-4 text-[var(--accent)] mb-1.5"></i>
+          <p class="font-medium text-[var(--text-main)]">Memory Scrapbook</p>
+          <p class="text-[var(--text-muted)] mt-0.5">Photos & reflections</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-soft)]">
+          <i data-lucide="layout-grid" class="w-4 h-4 text-[var(--accent)] mb-1.5"></i>
+          <p class="font-medium text-[var(--text-main)]">Curated Boards</p>
+          <p class="text-[var(--text-muted)] mt-0.5">Books, cafes, places</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-soft)]">
+          <i data-lucide="smile" class="w-4 h-4 text-[var(--accent)] mb-1.5"></i>
+          <p class="font-medium text-[var(--text-main)]">Mood & Calendar</p>
+          <p class="text-[var(--text-muted)] mt-0.5">Mindful daily check-ins</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Sign In Form -->
+    <div class="p-8 sm:p-10 flex flex-col justify-center">
+      <h2 class="font-serif text-2xl font-semibold text-[var(--text-main)]">Welcome back</h2>
+      <p class="text-sm text-[var(--text-muted)] mt-1">Open your digital diary and cozy space.</p>
+
+      <form action="{{ url_for('auth.login', next=request.args.get('next')) }}" method="POST" class="mt-6 space-y-4">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div>
+          <label for="identifier" class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
+            Username or Email
+          </label>
+          <input type="text" id="identifier" name="identifier" value="{{ identifier or '' }}" required
+            placeholder="you@example.com"
+            class="cozy-input w-full px-4 py-2.5 rounded-xl text-sm">
+        </div>
+
+        <div>
+          <label for="password" class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
+            Password
+          </label>
+          <input type="password" id="password" name="password" required
+            placeholder="••••••••"
+            class="cozy-input w-full px-4 py-2.5 rounded-xl text-sm">
+        </div>
+
+        <label class="flex items-center gap-2 text-sm text-[var(--text-muted)] cursor-pointer select-none">
+          <input type="checkbox" name="remember" value="1" class="rounded border-[var(--border-soft)] accent-[var(--accent)]">
+          <span>Keep me signed in</span>
+        </label>
+
+        <button type="submit" class="cozy-btn-primary w-full py-2.5 rounded-full text-sm font-medium shadow-sm">
+          Sign In
+        </button>
+      </form>
+
+      <p class="mt-6 text-center text-sm text-[var(--text-muted)]">
+        New here?
+        <a href="{{ url_for('auth.register') }}" class="font-medium text-[var(--cocoa)] underline decoration-[var(--accent)] underline-offset-4 hover:opacity-80">
+          Create your little space
+        </a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

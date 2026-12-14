@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+{% from "partials/_empty_state.html" import empty_state %}
+{% block title %}Mood Tracker{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <!-- Header -->
+  <div>
+    <h1 class="font-serif text-3xl font-semibold text-[var(--text-main)]">Mood Tracker</h1>
+    <p class="text-sm text-[var(--text-muted)] mt-1">Gentle daily check-ins to notice your emotional rhythms over time.</p>
+  </div>
+
+  <div class="grid lg:grid-cols-12 gap-6 items-start">
+    <!-- Check-In Form -->
+    <section class="lg:col-span-5 cozy-card p-6">
+      <h2 class="font-serif text-xl font-semibold text-[var(--text-main)]">
+        {{ "Update Today's Mood" if today_entry else "How are you feeling?" }}
+      </h2>
+      <p class="text-xs text-[var(--text-muted)] mt-0.5 mb-4">Record your mood for today or any past date.</p>
+
+      <form action="{{ url_for('mood.log_mood') }}" method="POST" class="space-y-4">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div>
+          <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Date</label>
+          <input type="date" name="entry_date" value="{{ today.isoformat() }}" required class="cozy-input w-full px-3.5 py-2 rounded-xl text-sm">
+        </div>
+
+        <div>
+          <span class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-2">Choose Mood *</span>
+          <div class="grid grid-cols-3 sm:grid-cols-4 gap-2">
+            {% set chosen = today_entry.mood if today_entry else 'Calm' %}
+            {% for m in moods %}
+            <label class="cursor-pointer">
+              <input type="radio" name="mood" value="{{ m }}" {{ 'checked' if chosen == m else '' }} class="peer sr-only">
+              <div class="p-2.5 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] text-center transition
+                peer-checked:border-[var(--accent)] peer-checked:bg-[var(--accent-soft)] peer-checked:shadow-sm hover:bg-[var(--bg-soft)]">
+                <span class="text-2xl block">{{ mood_meta[m].emoji }}</span>
+                <span class="text-[11px] font-medium text-[var(--text-main)] mt-1 block">{{ m }}</span>
+              </div>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between text-xs mb-1">
+            <label for="mood-intensity" class="font-medium uppercase tracking-wider text-[var(--text-muted)]">Intensity</label>
+            <span id="mood-intensity-label" class="font-semibold text-[var(--cocoa)]">{{ today_entry.intensity if today_entry else 3 }} / 5</span>
+          </div>
+          <input type="range" id="mood-intensity" name="intensity" min="1" max="5" value="{{ today_entry.intensity if today_entry else 3 }}"
+            class="w-full accent-[var(--accent)]">
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Short Note</label>
+          <textarea name="note" rows="3" placeholder="What shaped your mood today?"
+            class="cozy-input w-full px-3.5 py-2.5 rounded-xl text-sm">{{ today_entry.note or '' if today_entry else '' }}</textarea>
+        </div>
+
+        <button type="submit" class="cozy-btn-primary w-full py-2.5 rounded-full text-sm font-medium shadow-sm">
+          {{ 'Update Mood Check-in' if today_entry else 'Save Mood Check-in' }}
+        </button>
+      </form>
+    </section>
+
+    <!-- Right Analytics & Strip -->
+    <div class="lg:col-span-7 space-y-6">
+      <!-- Weekly 7-day Ribbon -->
+      <section class="cozy-card p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="font-serif text-xl font-semibold text-[var(--text-main)]">Past 7 Days</h2>
+            <p class="text-xs text-[var(--text-muted)]">
+              {{ weekly_count }} check-in{{ 's' if weekly_count != 1 else '' }} this week
+              {% if top_weekly_mood %} · Most felt: {{ mood_meta[top_weekly_mood].emoji }} {{ top_weekly_mood }}{% endif %}
+            </p>
+          </div>
+          <span class="text-xs px-3 py-1 rounded-full bg-[var(--bg-soft)] border border-[var(--border-soft)] text-[var(--text-muted)]">
+            30-day check-ins: {{ monthly_count }}
+          </span>
+        </div>
+
+        <div class="grid grid-cols-7 gap-2">
+          {% for day_item in weekly_days %}
+          <div class="p-2.5 rounded-2xl border border-[var(--border-soft)] text-center {{ 'bg-[var(--accent-soft)]/60' if day_item.date == today else 'bg-[var(--bg-soft)]/50' }}">
+            <p class="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">{{ day_item.date.strftime('%a') }}</p>
+            <p class="text-xs font-medium text-[var(--text-main)] mt-0.5">{{ day_item.date.day }}</p>
+            <div class="mt-2 text-xl">
+              {% if day_item.entry %}
+              <span title="{{ day_item.entry.mood }}">{{ day_item.entry.emoji }}</span>
+              {% else %}
+              <span class="text-sm text-[var(--text-muted)] opacity-40">—</span>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+
+      <!-- Mood Distribution Visualization -->
+      <section class="cozy-card p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="font-serif text-xl font-semibold text-[var(--text-main)]">Mood Distribution</h2>
+            <p class="text-xs text-[var(--text-muted)]">
+              {% if top_monthly_mood %}30-day dominant mood: {{ mood_meta[top_monthly_mood].emoji }} {{ top_monthly_mood }}{% else %}Log moods to see patterns emerge{% endif %}
+            </p>
+          </div>
+
+          <div class="flex items-center gap-1 bg-[var(--bg-soft)] p-1 rounded-xl border border-[var(--border-soft)] text-xs">
+            <a href="{{ url_for('mood.index', period='week') }}" class="px-2.5 py-1 rounded-lg {{ 'bg-[var(--bg-card)] shadow-sm font-medium text-[var(--text-main)]' if period == 'week' else 'text-[var(--text-muted)]' }}">7 Days</a>
+            <a href="{{ url_for('mood.index', period='month') }}" class="px-2.5 py-1 rounded-lg {{ 'bg-[var(--bg-card)] shadow-sm font-medium text-[var(--text-main)]' if period == 'month' else 'text-[var(--text-muted)]' }}">30 Days</a>
+            <a href="{{ url_for('mood.index', period='all') }}" class="px-2.5 py-1 rounded-lg {{ 'bg-[var(--bg-card)] shadow-sm font-medium text-[var(--text-main)]' if period == 'all' else 'text-[var(--text-muted)]' }}">All Time</a>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          {% for row in distribution %}
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-medium text-[var(--text-main)]">{{ row.emoji }} {{ row.mood }}</span>
+              <span class="text-[var(--text-muted)]">{{ row.count }} ({{ row.percent }}%)</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-[var(--bg-soft)] overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-500" style="width: {{ row.percent }}%; background-color: {{ row.color }};"></div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Mood History -->
+  <section class="cozy-card p-6">
+    <h2 class="font-serif text-xl font-semibold text-[var(--text-main)] mb-4">Mood History</h2>
+    {% if entries %}
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      {% for entry in entries %}
+      <article class="p-4 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-soft)]/45 flex flex-col justify-between gap-3">
+        <div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--text-main)]">
+              <span class="text-lg">{{ entry.emoji }}</span>
+              {{ entry.mood }}
+            </span>
+            <span class="text-xs text-[var(--text-muted)]">{{ entry.entry_date.strftime('%b %d, %Y') }}</span>
+          </div>
+          <p class="text-[11px] text-[var(--text-muted)] mt-1">Intensity: {{ entry.intensity }} / 5</p>
+          {% if entry.note %}
+          <p class="text-sm text-[var(--text-main)] mt-2 leading-relaxed">{{ entry.note }}</p>
+          {% endif %}
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-[var(--border-soft)]">
+          <form action="{{ url_for('mood.delete_mood', entry_id=entry.id) }}" method="POST"
+            data-confirm="Remove mood entry for {{ entry.entry_date.strftime('%b %d, %Y') }}?">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="text-xs text-[var(--text-muted)] hover:text-rose-600 inline-flex items-center gap-1">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Remove
+            </button>
+          </form>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+      {{ empty_state('smile', 'No mood check-ins yet', 'Start by picking how you feel today above. Over time you will see gentle weekly and monthly patterns.') }}
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/mood.js') }}"></script>
+{% endblock %}

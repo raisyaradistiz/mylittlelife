@@ -1,0 +1,329 @@
+{% extends "base.html" %}
+{% block title %}My Calendar{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h1 class="font-serif text-3xl font-semibold text-[var(--text-main)]">My Calendar</h1>
+      <p class="text-sm text-[var(--text-muted)] mt-1">See your personal plans, journal entries, and wishlist target dates in one place.</p>
+    </div>
+    <button type="button" data-modal-open="event-add-modal"
+      class="cozy-btn-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium shadow-sm self-start sm:self-auto">
+      <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+      Add Event
+    </button>
+  </div>
+
+  <div class="grid lg:grid-cols-12 gap-6 items-start">
+    <!-- Monthly Calendar Grid -->
+    <section class="lg:col-span-8 cozy-card p-5 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div class="flex items-center gap-3">
+          <h2 class="font-serif text-2xl font-semibold text-[var(--text-main)]">{{ month_name }} {{ year }}</h2>
+          <a href="{{ url_for('calendar.index') }}" class="text-xs px-3 py-1 rounded-full bg-[var(--bg-soft)] border border-[var(--border-soft)] text-[var(--text-main)] hover:opacity-80">Today</a>
+        </div>
+        <div class="flex items-center gap-2">
+          <a href="{{ url_for('calendar.index', year=prev_year, month=prev_month) }}" class="cozy-btn-secondary p-2 rounded-full" aria-label="Previous month">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </a>
+          <a href="{{ url_for('calendar.index', year=next_year, month=next_month) }}" class="cozy-btn-secondary p-2 rounded-full" aria-label="Next month">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- Legend -->
+      <div class="flex flex-wrap gap-4 text-xs text-[var(--text-muted)] mb-4">
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[var(--lavender)] border border-[var(--border-soft)]"></span> Personal Event</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[var(--sage-green)] border border-[var(--border-soft)]"></span> Journal Memory</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[var(--pink-soft)] border border-[var(--border-soft)]"></span> Wishlist Target</span>
+      </div>
+
+      <div class="grid grid-cols-7 gap-1.5 sm:gap-2 text-center text-xs font-medium text-[var(--text-muted)] mb-2">
+        <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+      </div>
+
+      <div class="grid grid-cols-7 gap-1.5 sm:gap-2">
+        {% for week in month_weeks %}
+          {% for day in week %}
+          {% set in_month = day.month == month %}
+          {% set is_today = day == today %}
+          {% set is_selected = day == selected_date %}
+          {% set day_events = events_map.get(day, []) %}
+          {% set day_journals = journals_map.get(day, []) %}
+          {% set day_wishlists = wishlists_map.get(day, []) %}
+          {% set day_mood = moods_map.get(day) %}
+
+          <button type="button"
+            data-calendar-day="{{ day.isoformat() }}"
+            data-url="{{ url_for('calendar.day_details', date_str=day.isoformat()) }}"
+            class="calendar-day-cell text-left min-h-[78px] sm:min-h-[96px] p-1.5 sm:p-2 rounded-2xl border transition flex flex-col justify-between
+            {{ 'ring-2 ring-[var(--accent)] border-[var(--accent)]' if is_selected else 'border-[var(--border-soft)]' }}
+            {{ 'bg-[var(--bg-card)]' if in_month else 'bg-[var(--bg-soft)]/40 opacity-45' }}">
+            <div class="flex items-center justify-between w-full">
+              <span class="text-xs font-medium {{ 'w-6 h-6 rounded-full bg-[var(--accent)] text-white inline-flex items-center justify-center' if is_today else 'text-[var(--text-main)]' }}">
+                {{ day.day }}
+              </span>
+              {% if day_mood %}
+              <span class="text-xs" title="Mood: {{ day_mood.mood }}">{{ day_mood.emoji }}</span>
+              {% endif %}
+            </div>
+
+            <div class="space-y-1 w-full mt-1">
+              {% for ev in day_events[:2] %}
+              <div class="px-1.5 py-0.5 rounded-md bg-[var(--lavender)] text-[10px] text-[#463B35] truncate {{ 'line-through opacity-60' if ev.is_completed else '' }}">
+                {{ ev.title }}
+              </div>
+              {% endfor %}
+              {% for j in day_journals[:1] %}
+              <div class="px-1.5 py-0.5 rounded-md bg-[var(--sage-green)] text-[10px] text-[#463B35] truncate">
+                ✎ {{ j.title }}
+              </div>
+              {% endfor %}
+              {% for w in day_wishlists[:1] %}
+              <div class="px-1.5 py-0.5 rounded-md bg-[var(--pink-soft)] text-[10px] text-[#463B35] truncate">
+                ★ {{ w.name }}
+              </div>
+              {% endfor %}
+            </div>
+          </button>
+          {% endfor %}
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- Selected Day Activity Drawer -->
+    <aside class="lg:col-span-4 cozy-card p-6 space-y-5" id="day-inspector"
+      data-selected-date="{{ selected_date.isoformat() }}">
+      <div class="flex items-start justify-between gap-2 pb-3 border-b border-[var(--border-soft)]">
+        <div>
+          <p class="text-xs uppercase tracking-wider text-[var(--text-muted)]">Selected Day</p>
+          <h3 id="inspector-date-title" class="font-serif text-xl font-semibold text-[var(--text-main)] mt-0.5">
+            {{ selected_date.strftime('%A, %B %d, %Y') }}
+          </h3>
+        </div>
+        <button type="button" id="inspector-add-event-btn"
+          class="cozy-btn-secondary px-3 py-1.5 rounded-full text-xs font-medium shrink-0">
+          + Plan
+        </button>
+      </div>
+
+      <div id="inspector-body" class="space-y-4">
+        {% if selected_activities.mood %}
+        <div class="p-3 rounded-2xl bg-[var(--bg-soft)] border border-[var(--border-soft)] flex items-center gap-2.5 text-sm">
+          <span class="text-xl">{{ selected_activities.mood.emoji }}</span>
+          <div>
+            <p class="font-medium text-[var(--text-main)]">Mood: {{ selected_activities.mood.mood }}</p>
+            {% if selected_activities.mood.note %}
+            <p class="text-xs text-[var(--text-muted)]">{{ selected_activities.mood.note }}</p>
+            {% endif %}
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Personal Events -->
+        <div>
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2">Personal Events</h4>
+          {% if selected_activities.events %}
+          <div class="space-y-2">
+            {% for ev in selected_activities.events %}
+            <div class="p-3 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-soft)]/50 space-y-1.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-start gap-2 min-w-0">
+                  <form action="{{ url_for('calendar.toggle_event', event_id=ev.id) }}" method="POST" class="mt-0.5">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" title="Toggle complete" class="w-4 h-4 rounded border border-[var(--cocoa)] flex items-center justify-center {{ 'bg-[var(--accent)] border-transparent text-white' if ev.is_completed else '' }}">
+                      {% if ev.is_completed %}<i data-lucide="check" class="w-3 h-3"></i>{% endif %}
+                    </button>
+                  </form>
+                  <div class="min-w-0">
+                    <p class="text-sm font-medium text-[var(--text-main)] {{ 'line-through opacity-60' if ev.is_completed else '' }}">{{ ev.title }}</p>
+                    <p class="text-xs text-[var(--text-muted)]">{{ ev.category }}{% if ev.event_time %} · {{ ev.event_time }}{% endif %}</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button"
+                    data-edit-event
+                    data-action="{{ url_for('calendar.edit_event', event_id=ev.id) }}"
+                    data-title="{{ ev.title }}"
+                    data-description="{{ ev.description or '' }}"
+                    data-date="{{ ev.event_date.isoformat() }}"
+                    data-time="{{ ev.event_time or '' }}"
+                    data-category="{{ ev.category }}"
+                    data-color="{{ ev.color_tag }}"
+                    data-completed="{{ '1' if ev.is_completed else '0' }}"
+                    class="p-1 text-[var(--text-muted)] hover:text-[var(--text-main)]">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <form action="{{ url_for('calendar.delete_event', event_id=ev.id) }}" method="POST"
+                    data-confirm="Delete event '{{ ev.title }}'?">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="p-1 text-[var(--text-muted)] hover:text-rose-600">
+                      <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </form>
+                </div>
+              </div>
+              {% if ev.description %}
+              <p class="text-xs text-[var(--text-muted)] pl-6">{{ ev.description }}</p>
+              {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p class="text-xs text-[var(--text-muted)]">No events scheduled for this day.</p>
+          {% endif %}
+        </div>
+
+        <!-- Journal Entries -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h4 class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Memories</h4>
+            <a href="{{ url_for('journal.create_entry', date=selected_date.isoformat()) }}" class="text-xs text-[var(--cocoa)] hover:underline">+ Write</a>
+          </div>
+          {% if selected_activities.journals %}
+          <div class="space-y-2">
+            {% for j in selected_activities.journals %}
+            <a href="{{ url_for('journal.detail', entry_id=j.id) }}" class="block p-3 rounded-2xl border border-[var(--border-soft)] bg-[var(--sage-green)]/30 hover:bg-[var(--sage-green)]/50 transition">
+              <p class="text-sm font-medium text-[var(--text-main)]">{{ j.title }}</p>
+              <p class="text-xs text-[var(--text-muted)] line-clamp-2 mt-0.5">{{ j.content }}</p>
+            </a>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p class="text-xs text-[var(--text-muted)]">No journal entries on this date.</p>
+          {% endif %}
+        </div>
+
+        <!-- Wishlist Targets -->
+        {% if selected_activities.wishlists %}
+        <div>
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] mb-2">Wishlist Target Dates</h4>
+          <div class="space-y-2">
+            {% for w in selected_activities.wishlists %}
+            <a href="{{ url_for('wishlist.index') }}" class="block p-3 rounded-2xl border border-[var(--border-soft)] bg-[var(--pink-soft)]/35">
+              <p class="text-sm font-medium text-[var(--text-main)]">{{ w.name }}</p>
+              <p class="text-xs text-[var(--text-muted)]">{{ w.status }} · {{ w.estimated_price|format_money(currency_symbol) }}</p>
+            </a>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- Add Event Modal -->
+<div id="event-add-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-[2px]">
+  <div class="w-full max-w-md rounded-3xl bg-[var(--bg-card)] border border-[var(--border-soft)] shadow-xl p-6">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="font-serif text-xl font-semibold text-[var(--text-main)]">Plan Personal Event</h2>
+      <button type="button" data-modal-close class="p-1.5 rounded-full hover:bg-[var(--bg-soft)] text-[var(--text-muted)]">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <form action="{{ url_for('calendar.add_event') }}" method="POST" class="space-y-4">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div>
+        <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Title *</label>
+        <input type="text" name="title" required maxlength="160" placeholder="Picnic at the botanical garden" class="cozy-input w-full px-3.5 py-2 rounded-xl text-sm">
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Date *</label>
+          <input type="date" name="event_date" id="add-event-date" value="{{ selected_date.isoformat() }}" required class="cozy-input w-full px-3 py-2 rounded-xl text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Time</label>
+          <input type="time" name="event_time" class="cozy-input w-full px-3 py-2 rounded-xl text-sm">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Category</label>
+        <select name="category" class="cozy-input w-full px-3.5 py-2 rounded-xl text-sm">
+          {% for cat in event_categories %}
+          <option value="{{ cat }}">{{ cat }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Notes</label>
+        <textarea name="description" rows="2" placeholder="Little details or reminders..." class="cozy-input w-full px-3.5 py-2 rounded-xl text-sm"></textarea>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" data-modal-close class="cozy-btn-secondary px-4 py-2 rounded-full text-sm font-medium">Cancel</button>
+        <button type="submit" class="cozy-btn-primary px-5 py-2 rounded-full text-sm font-medium">Save Event</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Edit Event Modal -->
+<div id="event-edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-[2px]">
+  <div class="w-full max-w-md rounded-3xl bg-[var(--bg-card)] border border-[var(--border-soft)] shadow-xl p-6">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="font-serif text-xl font-semibold text-[var(--text-main)]">Edit Personal Event</h2>
+      <button type="button" data-modal-close class="p-1.5 rounded-full hover:bg-[var(--bg-soft)] text-[var(--text-muted)]">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <form id="event-edit-form" action="" method="POST" class="space-y-4">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div>
+        <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Title *</label>
+        <input type="text" name="title" id="edit-ev-title" required maxlength="160" class="cozy-input w-full px-3.5 py-2 rounded-xl text-sm">
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Date *</label>
+          <input type="date" name="event_date" id="edit-ev-date" required class="cozy-input w-full px-3 py-2 rounded-xl text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Time</label>
+          <input type="time" name="event_time" id="edit-ev-time" class="cozy-input w-full px-3 py-2 rounded-xl text-sm">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Category</label>
+        <select name="category" id="edit-ev-category" class="cozy-input w-full px-3.5 py-2 rounded-xl text-sm">
+          {% for cat in event_categories %}
+          <option value="{{ cat }}">{{ cat }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Notes</label>
+        <textarea name="description" id="edit-ev-description" rows="2" class="cozy-input w-full px-3.5 py-2 rounded-xl text-sm"></textarea>
+      </div>
+
+      <label class="inline-flex items-center gap-2 text-sm text-[var(--text-main)] cursor-pointer">
+        <input type="checkbox" name="is_completed" id="edit-ev-completed" value="1" class="accent-[var(--accent)]">
+        <span>Mark as completed</span>
+      </label>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" data-modal-close class="cozy-btn-secondary px-4 py-2 rounded-full text-sm font-medium">Cancel</button>
+        <button type="submit" class="cozy-btn-primary px-5 py-2 rounded-full text-sm font-medium">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/calendar.js') }}"></script>
+{% endblock %}

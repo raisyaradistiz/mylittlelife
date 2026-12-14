@@ -1,0 +1,22 @@
+{% macro empty_state(icon, title, description, cta_label='', cta_href='', modal_target='') %}
+<div class="cozy-card p-10 text-center flex flex-col items-center justify-center max-w-lg mx-auto my-6">
+  <div class="w-16 h-16 rounded-3xl bg-[var(--accent-soft)] border border-[var(--border-soft)] flex items-center justify-center mb-4 text-[var(--cocoa)]">
+    <i data-lucide="{{ icon }}" class="w-7 h-7"></i>
+  </div>
+  <h3 class="font-serif text-xl font-semibold text-[var(--text-main)]">{{ title }}</h3>
+  <p class="text-sm text-[var(--text-muted)] mt-2 leading-relaxed max-w-sm">{{ description }}</p>
+  {% if cta_label %}
+    {% if modal_target %}
+    <button type="button" data-modal-open="{{ modal_target }}" class="cozy-btn-primary mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium">
+      <i data-lucide="plus" class="w-4 h-4"></i>
+      {{ cta_label }}
+    </button>
+    {% elif cta_href %}
+    <a href="{{ cta_href }}" class="cozy-btn-primary mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium">
+      <i data-lucide="plus" class="w-4 h-4"></i>
+      {{ cta_label }}
+    </a>
+    {% endif %}
+  {% endif %}
+</div>
+{% endmacro %}

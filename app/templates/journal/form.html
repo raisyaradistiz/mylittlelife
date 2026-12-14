@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit Memory' if entry else 'New Memory' }}{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto space-y-6">
+  <div class="flex items-center justify-between">
+    <a href="{{ url_for('journal.detail', entry_id=entry.id) if entry else url_for('journal.index') }}"
+      class="inline-flex items-center gap-1.5 text-sm text-[var(--text-muted)] hover:text-[var(--text-main)]">
+      <i data-lucide="arrow-left" class="w-4 h-4"></i>
+      Back to Journal
+    </a>
+  </div>
+
+  <div class="cozy-card p-6 sm:p-8 notebook-paper">
+    <div class="mb-6">
+      <h1 class="font-serif text-3xl font-semibold text-[var(--text-main)]">
+        {{ 'Edit Memory' if entry else 'Dear Diary...' }}
+      </h1>
+      <p class="text-sm text-[var(--text-muted)] mt-1">Record a moment, attach snapshots, and save how today felt.</p>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data" class="space-y-5">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="grid sm:grid-cols-3 gap-4">
+        <div class="sm:col-span-2">
+          <label for="title" class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Memory Title *</label>
+          <input type="text" id="title" name="title" value="{{ entry.title if entry else '' }}" required maxlength="180"
+            placeholder="Rainy afternoon tea by the window"
+            class="cozy-input w-full px-4 py-2.5 rounded-xl text-sm">
+        </div>
+        <div>
+          <label for="entry_date" class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Date *</label>
+          <input type="date" id="entry_date" name="entry_date" value="{{ today }}" required
+            class="cozy-input w-full px-3.5 py-2.5 rounded-xl text-sm">
+        </div>
+      </div>
+
+      <!-- Mood Picker -->
+      <div>
+        <span class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-2">How did you feel?</span>
+        <div class="grid grid-cols-3 sm:grid-cols-7 gap-2">
+          {% set selected_mood = entry.mood if entry else 'Calm' %}
+          {% for m in moods %}
+          <label class="cursor-pointer">
+            <input type="radio" name="mood" value="{{ m }}" {{ 'checked' if selected_mood == m else '' }} class="peer sr-only">
+            <div class="p-2.5 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)] text-center transition
+              peer-checked:border-[var(--accent)] peer-checked:bg-[var(--accent-soft)] peer-checked:shadow-sm hover:bg-[var(--bg-soft)]">
+              <span class="text-xl block">{{ mood_meta[m].emoji }}</span>
+              <span class="text-[11px] font-medium text-[var(--text-main)] mt-1 block">{{ m }}</span>
+            </div>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Content -->
+      <div>
+        <label for="content" class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Your Story *</label>
+        <textarea id="content" name="content" rows="8" required
+          placeholder="Write freely about your day, the little details you want to remember, or something you're grateful for..."
+          class="cozy-input w-full px-4 py-3 rounded-2xl text-sm leading-relaxed">{{ entry.content if entry else '' }}</textarea>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label for="location" class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Place / Location</label>
+          <input type="text" id="location" name="location" value="{{ entry.location or '' if entry else '' }}" maxlength="120"
+            placeholder="Corner Bakery, Home..."
+            class="cozy-input w-full px-4 py-2.5 rounded-xl text-sm">
+        </div>
+        <div>
+          <label for="tags" class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1.5">Tags (comma-separated)</label>
+          <input type="text" id="tags" name="tags" value="{{ entry.tags or '' if entry else '' }}" maxlength="255"
+            placeholder="cozy, weekend, coffee"
+            class="cozy-input w-full px-4 py-2.5 rounded-xl text-sm">
+        </div>
+      </div>
+
+      <!-- Existing Photos on Edit -->
+      {% if entry and entry.photos %}
+      <div>
+        <span class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-2">Current Scrapbook Photos (check to remove)</span>
+        <div class="grid grid-cols-3 sm:grid-cols-4 gap-3">
+          {% for photo in entry.photos %}
+          <label class="relative group cursor-pointer rounded-xl overflow-hidden border border-[var(--border-soft)] bg-white p-1">
+            <img src="{{ url_for('static', filename=photo.image_path) }}" alt="Memory photo" class="w-full h-24 object-cover rounded-lg">
+            <span class="mt-1 flex items-center justify-center gap-1 text-[11px] text-rose-600">
+              <input type="checkbox" name="delete_photo_ids" value="{{ photo.id }}" class="accent-rose-500">
+              Remove
+            </span>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Upload Multiple Photos -->
+      <div>
+        <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1.5">
+          {{ 'Add More Photos' if entry else 'Add Scrapbook Photos (multiple allowed)' }}
+        </label>
+        <input type="file" name="photos" accept="image/*" multiple data-multi-preview="#journal-photos-preview"
+          class="block w-full text-xs text-[var(--text-muted)] file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:bg-[var(--bg-soft)] file:text-[var(--text-main)] file:font-medium">
+        <div id="journal-photos-preview" class="grid grid-cols-3 sm:grid-cols-5 gap-2.5 mt-3 empty:hidden"></div>
+      </div>
+
+      <label class="inline-flex items-center gap-2 text-sm text-[var(--text-main)] cursor-pointer">
+        <input type="checkbox" name="is_favorite" value="1" {{ 'checked' if entry and entry.is_favorite else '' }} class="accent-[var(--accent)]">
+        <span>Star as a favorite memory</span>
+      </label>
+
+      <div class="flex justify-end gap-3 pt-2">
+        <a href="{{ url_for('journal.detail', entry_id=entry.id) if entry else url_for('journal.index') }}"
+          class="cozy-btn-secondary px-5 py-2.5 rounded-full text-sm font-medium">Cancel</a>
+        <button type="submit" class="cozy-btn-primary px-6 py-2.5 rounded-full text-sm font-medium shadow-sm">
+          {{ 'Save Changes' if entry else 'Save Memory' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

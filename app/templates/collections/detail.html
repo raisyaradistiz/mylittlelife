@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }}{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div class="flex items-center justify-between gap-3">
+    <a href="{{ url_for('collections.index', category_id=item.category_id) }}"
+      class="inline-flex items-center gap-1.5 text-sm text-[var(--text-muted)] hover:text-[var(--text-main)]">
+      <i data-lucide="arrow-left" class="w-4 h-4"></i>
+      Back to {{ item.category.name }}
+    </a>
+
+    <div class="flex items-center gap-2">
+      <button type="button" data-favorite-toggle data-url="{{ url_for('collections.toggle_favorite', item_id=item.id) }}"
+        class="cozy-btn-secondary px-3.5 py-2 rounded-full text-xs font-medium inline-flex items-center gap-1.5">
+        <i data-lucide="heart" class="w-4 h-4 {{ 'fill-rose-400 text-rose-500' if item.is_favorite else '' }}"></i>
+        <span>{{ 'Favorited' if item.is_favorite else 'Favorite' }}</span>
+      </button>
+      <button type="button" data-modal-open="collection-edit-modal"
+        class="cozy-btn-secondary px-3.5 py-2 rounded-full text-xs font-medium inline-flex items-center gap-1.5">
+        <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit
+      </button>
+      <form action="{{ url_for('collections.delete_item', item_id=item.id) }}" method="POST"
+        data-confirm="Delete '{{ item.title }}' from your collections?">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="px-3.5 py-2 rounded-full text-xs font-medium border border-rose-200 text-rose-600 hover:bg-rose-50 inline-flex items-center gap-1.5">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Delete
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main Showcase -->
+  <article class="cozy-card overflow-hidden grid md:grid-cols-12">
+    <div class="md:col-span-5 bg-[var(--bg-soft)] flex items-center justify-center min-h-[280px]">
+      {% if item.cover_image %}
+      <img src="{{ url_for('static', filename=item.cover_image) }}" alt="{{ item.title }}" class="w-full h-full object-cover max-h-[520px]">
+      {% else %}
+      <div class="p-12 text-center text-[var(--cocoa)]/60">
+        <i data-lucide="{{ item.category.icon }}" class="w-16 h-16 mx-auto"></i>
+        <p class="text-xs mt-3">{{ item.category.name }}</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="md:col-span-7 p-6 sm:p-8 flex flex-col justify-between space-y-6">
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--accent-soft)] text-xs font-medium text-[var(--text-main)]">
+            <i data-lucide="{{ item.category.icon }}" class="w-3.5 h-3.5"></i>
+            {{ item.category.name }}
+          </span>
+          {% if item.rating %}
+          <span class="px-3 py-1 rounded-full bg-[var(--bg-soft)] text-xs text-amber-500 font-medium">
+            {% for _ in range(item.rating) %}★{% endfor %}{% for _ in range(5 - item.rating) %}☆{% endfor %}
+          </span>
+          {% endif %}
+        </div>
+
+        <div>
+          <h1 class="font-serif text-3xl font-semibold text-[var(--text-main)]">{{ item.title }}</h1>
+          {% if item.subtitle %}
+          <p class="text-sm text-[var(--text-muted)] mt-1">{{ item.subtitle }}</p>
+          {% endif %}
+        </div>
+
+        {% if item.description %}
+        <div>
+          <h2 class="text-xs uppercase tracking-wider font-medium text-[var(--text-muted)] mb-1">Overview</h2>
+          <p class="text-sm leading-relaxed text-[var(--text-main)]">{{ item.description|nl2br }}</p>
+        </div>
+        {% endif %}
+
+        {% if item.personal_notes %}
+        <div class="p-5 rounded-2xl bg-[var(--bg-soft)] border border-[var(--border-soft)]">
+          <h2 class="text-xs uppercase tracking-wider font-medium text-[var(--cocoa)] mb-1.5 inline-flex items-center gap-1.5">
+            <i data-lucide="quote" class="w-3.5 h-3.5"></i> Personal Notes & Review
+          </h2>
+          <p class="text-sm leading-relaxed text-[var(--text-main)]">{{ item.personal_notes|nl2br }}</p>
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="pt-4 border-t border-[var(--border-soft)] flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--text-muted)]">
+        <span>Saved on {{ item.created_at.strftime('%B %d, %Y') }}</span>
+        {% if item.external_url %}
+        <a href="{{ item.external_url }}" target="_blank" rel="noopener noreferrer"
+          class="cozy-btn-primary px-4 py-2 rounded-full text-xs font-medium inline-flex items-center gap-1.5">
+          Visit Link <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </article>
+
+  {% if related_items %}
+  <section class="space-y-3 pt-2">
+    <h2 class="font-serif text-xl font-semibold text-[var(--text-main)]">More in {{ item.category.name }}</h2>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+      {% for rel in related_items %}
+      <a href="{{ url_for('collections.detail', item_id=rel.id) }}" class="cozy-card overflow-hidden hover:-translate-y-0.5 transition">
+        <div class="aspect-[4/3] bg-[var(--bg-soft)]">
+          {% if rel.cover_image %}
+          <img src="{{ url_for('static', filename=rel.cover_image) }}" alt="{{ rel.title }}" class="w-full h-full object-cover">
+          {% else %}
+          <div class="w-full h-full flex items-center justify-center text-[var(--cocoa)]/50">
+            <i data-lucide="{{ rel.category.icon }}" class="w-6 h-6"></i>
+          </div>
+          {% endif %}
+        </div>
+        <div class="p-3">
+          <p class="text-sm font-medium text-[var(--text-main)] truncate">{{ rel.title }}</p>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+</div>
+
+<!-- Edit Collection Item Modal -->
+<div id="collection-edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-[2px] overflow-y-auto">
+  <div class="w-full max-w-xl rounded-3xl bg-[var(--bg-card)] border border-[var(--border-soft)] shadow-xl p-6 sm:p-7 my-8">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="font-serif text-2xl font-semibold text-[var(--text-main)]">Edit Collection Item</h2>
+      <button type="button" data-modal-close class="p-1.5 rounded-full hover:bg-[var(--bg-soft)] text-[var(--text-muted)]">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <form action="{{ url_for('collections.edit_item', item_id=item.id) }}" method="POST" enctype="multipart/form-data" class="space-y-4">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Title *</label>
+          <input type="text" name="title" value="{{ item.title }}" required maxlength="160" class="cozy-input w-full px-3.5 py-2 rounded-xl text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Category *</label>
+          <select name="category_id" required class="cozy-input w-full px-3.5 py-2 rounded-xl text-sm">
+            {% for cat in categories %}
+            <option value="{{ cat.id }}" {{ 'selected' if item.category_id == cat.id else '' }}>{{ cat.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Creator / Location</label>
+          <input type="text" name="subtitle" value="{{ item.subtitle or '' }}" maxlength="160" class="cozy-input w-full px-3.5 py-2 rounded-xl text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Personal Rating</label>
+          <select name="rating" class="cozy-input w-full px-3.5 py-2 rounded-xl text-sm">
+            <option value="">No rating</option>
+            {% for r in [5, 4, 3, 2, 1] %}
+            <option value="{{ r }}" {{ 'selected' if item.rating == r else '' }}>{{ r }} Star{{ 's' if r > 1 else '' }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Description</label>
+        <textarea name="description" rows="2" class="cozy-input w-full px-3.5 py-2 rounded-xl text-sm">{{ item.description or '' }}</textarea>
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Personal Notes / Review</label>
+        <textarea name="personal_notes" rows="3" class="cozy-input w-full px-3.5 py-2 rounded-xl text-sm">{{ item.personal_notes or '' }}</textarea>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Replace Cover</label>
+          <input type="file" name="cover_image" accept="image/*"
+            class="block w-full text-xs text-[var(--text-muted)] file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:bg-[var(--bg-soft)] file:text-[var(--text-main)]">
+          {% if item.cover_image %}
+          <label class="inline-flex items-center gap-1.5 text-xs text-[var(--text-muted)] mt-2">
+            <input type="checkbox" name="remove_cover" value="1" class="accent-[var(--accent)]">
+            <span>Remove cover image</span>
+          </label>
+          {% endif %}
+        </div>
+        <div>
+          <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Reference Link</label>
+          <input type="url" name="external_url" value="{{ item.external_url or '' }}" class="cozy-input w-full px-3.5 py-2 rounded-xl text-sm">
+        </div>
+      </div>
+
+      <label class="inline-flex items-center gap-2 text-sm text-[var(--text-main)] cursor-pointer">
+        <input type="checkbox" name="is_favorite" value="1" {{ 'checked' if item.is_favorite else '' }} class="accent-[var(--accent)]">
+        <span>Pin to favorites</span>
+      </label>
+
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button type="button" data-modal-close class="cozy-btn-secondary px-4 py-2 rounded-full text-sm font-medium">Cancel</button>
+        <button type="submit" class="cozy-btn-primary px-5 py-2 rounded-full text-sm font-medium">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

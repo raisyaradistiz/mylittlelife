@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}{{ entry.title }}{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <a href="{{ url_for('journal.index') }}" class="inline-flex items-center gap-1.5 text-sm text-[var(--text-muted)] hover:text-[var(--text-main)]">
+      <i data-lucide="arrow-left" class="w-4 h-4"></i>
+      Back to Journal
+    </a>
+
+    <div class="flex items-center gap-2">
+      <button type="button" data-favorite-toggle data-url="{{ url_for('journal.toggle_favorite', entry_id=entry.id) }}"
+        class="cozy-btn-secondary px-3.5 py-2 rounded-full text-xs font-medium inline-flex items-center gap-1.5">
+        <i data-lucide="heart" class="w-4 h-4 {{ 'fill-rose-400 text-rose-500' if entry.is_favorite else '' }}"></i>
+        <span>{{ 'Favorited' if entry.is_favorite else 'Favorite' }}</span>
+      </button>
+      <a href="{{ url_for('journal.edit_entry', entry_id=entry.id) }}"
+        class="cozy-btn-secondary px-3.5 py-2 rounded-full text-xs font-medium inline-flex items-center gap-1.5">
+        <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit
+      </a>
+      <form action="{{ url_for('journal.delete_entry', entry_id=entry.id) }}" method="POST"
+        data-confirm="Delete memory '{{ entry.title }}' permanently?">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="px-3.5 py-2 rounded-full text-xs font-medium border border-rose-200 text-rose-600 hover:bg-rose-50 inline-flex items-center gap-1.5">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Delete
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Scrapbook Diary Page -->
+  <article class="cozy-card p-6 sm:p-10 notebook-paper relative">
+    <div class="flex flex-wrap items-center gap-2.5 text-xs text-[var(--text-muted)] mb-3">
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--bg-soft)] border border-[var(--border-soft)] font-medium text-[var(--text-main)]">
+        <i data-lucide="calendar" class="w-3.5 h-3.5 text-[var(--accent)]"></i>
+        {{ entry.entry_date.strftime('%A, %B %d, %Y') }}
+      </span>
+      <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[var(--accent-soft)] font-medium text-[var(--text-main)]">
+        {{ mood_meta.get(entry.mood, {}).get('emoji', '🌿') }} Feeling {{ entry.mood }}
+      </span>
+      {% if entry.location %}
+      <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[var(--bg-soft)] border border-[var(--border-soft)]">
+        <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> {{ entry.location }}
+      </span>
+      {% endif %}
+    </div>
+
+    <h1 class="font-serif text-3xl sm:text-4xl font-semibold text-[var(--text-main)] leading-snug">
+      {{ entry.title }}
+    </h1>
+
+    {% if entry.photos %}
+    <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-4 my-7">
+      {% for photo in entry.photos %}
+      <figure class="bg-white p-2.5 pb-4 rounded-2xl border border-[var(--border-soft)] shadow-md {{ 'sm:rotate-1' if loop.index is even else 'sm:-rotate-1' }} hover:rotate-0 transition duration-200">
+        <img src="{{ url_for('static', filename=photo.image_path) }}" alt="{{ entry.title }}"
+          class="w-full h-56 object-cover rounded-xl">
+      </figure>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="mt-6 text-base leading-loose text-[var(--text-main)] whitespace-pre-line">
+      {{ entry.content }}
+    </div>
+
+    {% if entry.tag_list %}
+    <div class="mt-8 pt-5 border-t border-[var(--border-soft)] flex flex-wrap gap-2">
+      {% for t in entry.tag_list %}
+      <a href="{{ url_for('journal.index', tag=t) }}"
+        class="px-3 py-1 rounded-full text-xs bg-[var(--bg-soft)] border border-[var(--border-soft)] text-[var(--text-muted)] hover:text-[var(--text-main)]">
+        #{{ t }}
+      </a>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </article>
+</div>
+{% endblock %}

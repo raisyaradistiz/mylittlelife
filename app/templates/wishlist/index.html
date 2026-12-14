@@ -1,0 +1,498 @@
+{% extends "base.html" %}
+{% from "partials/_empty_state.html" import empty_state %}
+{% block title %}My Wishlist{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h1 class="font-serif text-3xl font-semibold text-[var(--text-main)]">My Wishlist</h1>
+      <p class="text-sm text-[var(--text-muted)] mt-1">Keep track of cozy treasures, experiences, and saving milestones.</p>
+    </div>
+    <button type="button" data-modal-open="wishlist-add-modal"
+      class="cozy-btn-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium shadow-sm self-start sm:self-auto">
+      <i data-lucide="plus" class="w-4 h-4"></i>
+      Add Wishlist Item
+    </button>
+  </div>
+
+  <!-- Summary & Progress Strip -->
+  <section class="cozy-card p-5 grid sm:grid-cols-4 gap-4 items-center">
+    <div>
+      <p class="text-xs uppercase tracking-wider text-[var(--text-muted)]">Saved Items</p>
+      <p class="font-serif text-2xl font-semibold text-[var(--text-main)] mt-1">{{ stats.total_count }}</p>
+      <p class="text-xs text-[var(--text-muted)]">{{ stats.purchased_count }} purchased</p>
+    </div>
+    <div>
+      <p class="text-xs uppercase tracking-wider text-[var(--text-muted)]">Active Goal Total</p>
+      <p class="font-serif text-2xl font-semibold text-[var(--text-main)] mt-1">{{ stats.total_estimated|format_money(currency_symbol) }}</p>
+      <p class="text-xs text-[var(--text-muted)]">{{ stats.saving_count }} saving · {{ stats.want_count }} wanting</p>
+    </div>
+    <div class="sm:col-span-2">
+      <div class="flex items-center justify-between text-xs mb-1.5">
+        <span class="font-medium text-[var(--text-main)]">Budget Progress: {{ stats.total_saved|format_money(currency_symbol) }} saved</span>
+        <span class="font-semibold text-[var(--cocoa)]">{{ stats.overall_progress }}%</span>
+      </div>
+      <div class="w-full h-3 rounded-full bg-[var(--bg-soft)] overflow-hidden border border-[var(--border-soft)]">
+        <div class="h-full rounded-full bg-[var(--accent)] transition-all duration-500" style="width: {{ stats.overall_progress }}%;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Filter & View Bar -->
+  <form method="GET" action="{{ url_for('wishlist.index') }}" class="cozy-card p-4 flex flex-wrap items-center gap-3">
+    <div class="relative flex-1 min-w-[180px]">
+      <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"></i>
+      <input type="search" name="q" value="{{ filters.q }}" placeholder="Search wishlist..."
+        class="cozy-input w-full pl-9 pr-3 py-2 rounded-xl text-sm">
+    </div>
+
+    <select name="category" class="cozy-input px-3 py-2 rounded-xl text-sm">
+      <option value="">All Categories</option>
+      {% for cat in categories %}
+      <option value="{{ cat }}" {{ 'selected' if filters.category == cat else '' }}>{{ cat }}</option>
+      {% endfor %}
+    </select>
+
+    <select name="status" class="cozy-input px-3 py-2 rounded-xl text-sm">
+      <option value="">All Statuses</option>
+      {% for st in statuses %}
+      <option value="{{ st }}" {{ 'selected' if filters.status == st else '' }}>{{ st }}</option>
+      {% endfor %}
+    </select>
+
+    <select name="priority" class="cozy-input px-3 py-2 rounded-xl text-sm">
+      <option value="">All Priorities</option>
+      {% for pr in priorities %}
+      <option value="{{ pr }}" {{ 'selected' if filters.priority == pr else '' }}>{{ pr }} Priority</option>
+      {% endfor %}
+    </select>
+
+    <select name="sort" class="cozy-input px-3 py-2 rounded-xl text-sm">
+      <option value="newest" {{ 'selected' if filters.sort == 'newest' else '' }}>Newest First</option>
+      <option value="priority" {{ 'selected' if filters.sort == 'priority' else '' }}>Highest Priority</option>
+      <option value="price_asc" {{ 'selected' if filters.sort == 'price_asc' else '' }}>Price: Low to High</option>
+      <option value="price_desc" {{ 'selected' if filters.sort == 'price_desc' else '' }}>Price: High to Low</option>
+      <option value="target_date" {{ 'selected' if filters.sort == 'target_date' else '' }}>Target Date</option>
+    </select>
+
+    <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[var(--border-soft)] text-sm cursor-pointer bg-[var(--bg-soft)]/50">
+      <input type="checkbox" name="favorites" value="1" {{ 'checked' if filters.favorites else '' }} class="accent-[var(--accent)]">
+      <span>Favorites</span>
+    </label>
+
+    <input type="hidden" name="view" value="{{ filters.view }}">
+
+    <button type="submit" class="cozy-btn-secondary px-4 py-2 rounded-xl text-sm font-medium">Filter</button>
+    {% if filters.q or filters.category or filters.status or filters.priority or filters.favorites %}
+    <a href="{{ url_for('wishlist.index', view=filters.view) }}" class="text-xs text-[var(--text-muted)] hover:text-[var(--text-main)] underline">Reset</a>
+    {% endif %}
+
+    <!-- Grid / List Toggle -->
+    <div class="ml-auto flex items-center gap-1 bg-[var(--bg-soft)] p-1 rounded-xl border border-[var(--border-soft)]">
+      <a href="{{ url_for('wishlist.index', q=filters.q, category=filters.category, status=filters.status, priority=filters.priority, favorites=('1' if filters.favorites else ''), sort=filters.sort, view='grid') }}"
+        class="p-1.5 rounded-lg {{ 'bg-[var(--bg-card)] shadow-sm text-[var(--text-main)]' if filters.view == 'grid' else 'text-[var(--text-muted)]' }}" title="Grid view">
+        <i data-lucide="layout-grid" class="w-4 h-4"></i>
+      </a>
+      <a href="{{ url_for('wishlist.index', q=filters.q, category=filters.category, status=filters.status, priority=filters.priority, favorites=('1' if filters.favorites else ''), sort=filters.sort, view='list') }}"
+        class="p-1.5 rounded-lg {{ 'bg-[var(--bg-card)] shadow-sm text-[var(--text-main)]' if filters.view == 'list' else 'text-[var(--text-muted)]' }}" title="List view">
+        <i data-lucide="list" class="w-4 h-4"></i>
+      </a>
+    </div>
+  </form>
+
+  <!-- Items -->
+  {% if items %}
+    {% if filters.view == 'grid' %}
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      {% for item in items %}
+      <article class="cozy-card overflow-hidden flex flex-col group">
+        <div class="relative aspect-[4/3] bg-[var(--bg-soft)] overflow-hidden">
+          {% if item.image_path %}
+          <img src="{{ url_for('static', filename=item.image_path) }}" alt="{{ item.name }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+          {% elif item.image_url %}
+          <img src="{{ item.image_url }}" alt="{{ item.name }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+          {% else %}
+          <div class="w-full h-full flex flex-col items-center justify-center text-[var(--text-muted)]">
+            <i data-lucide="gift" class="w-9 h-9 opacity-45"></i>
+          </div>
+          {% endif %}
+
+          <!-- Favorite Toggle -->
+          <button type="button"
+            data-favorite-toggle
+            data-url="{{ url_for('wishlist.toggle_favorite', item_id=item.id) }}"
+            aria-label="Toggle favorite"
+            class="absolute top-3 right-3 w-9 h-9 rounded-full bg-[var(--bg-card)]/90 backdrop-blur-sm border border-[var(--border-soft)] flex items-center justify-center shadow-sm hover:scale-105 transition">
+            <i data-lucide="heart" class="w-4 h-4 {{ 'fill-rose-400 text-rose-500' if item.is_favorite else 'text-[var(--text-muted)]' }}"></i>
+          </button>
+
+          <!-- Status Pill -->
+          <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-medium backdrop-blur-sm border border-[var(--border-soft)]
+            {{ 'bg-emerald-100/90 text-emerald-800' if item.status == 'Purchased' else ('bg-[var(--lavender)]/90 text-[var(--text-main)]' if item.status == 'Saving' else 'bg-[var(--bg-card)]/90 text-[var(--text-main)]') }}">
+            {{ item.status }}
+          </span>
+        </div>
+
+        <div class="p-5 flex-1 flex flex-col">
+          <div class="flex items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
+            <span class="truncate">{{ item.category }}</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-medium
+              {{ 'bg-[var(--pink-soft)] text-[var(--cocoa)]' if item.priority == 'High' else ('bg-[var(--sage-green)] text-[var(--text-main)]' if item.priority == 'Low' else 'bg-[var(--bg-soft)] text-[var(--text-muted)]') }}">
+              {{ item.priority }}
+            </span>
+          </div>
+
+          <h3 class="font-serif text-lg font-semibold text-[var(--text-main)] mt-1.5">{{ item.name }}</h3>
+          {% if item.description %}
+          <p class="text-xs text-[var(--text-muted)] mt-1 line-clamp-2">{{ item.description }}</p>
+          {% endif %}
+
+          <div class="mt-4 pt-3 border-t border-[var(--border-soft)] space-y-2">
+            <div class="flex items-baseline justify-between text-sm">
+              <span class="font-semibold text-[var(--text-main)]">{{ item.estimated_price|format_money(currency_symbol) }}</span>
+              <span class="text-xs text-[var(--text-muted)]">{{ item.saved_amount|format_money(currency_symbol) }} saved ({{ item.progress_percent }}%)</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-[var(--bg-soft)] overflow-hidden">
+              <div class="h-full rounded-full bg-[var(--accent)] transition-all" style="width: {{ item.progress_percent }}%;"></div>
+            </div>
+            {% if item.target_date %}
+            <p class="text-[11px] text-[var(--text-muted)] inline-flex items-center gap-1">
+              <i data-lucide="calendar" class="w-3 h-3"></i>
+              Target: {{ item.target_date.strftime('%b %d, %Y') }}
+            </p>
+            {% endif %}
+          </div>
+
+          <!-- Actions -->
+          <div class="mt-4 flex flex-wrap items-center gap-2 pt-2">
+            {% if item.status != 'Purchased' %}
+            <form action="{{ url_for('wishlist.update_progress', item_id=item.id) }}" method="POST" class="inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="action" value="mark_purchased">
+              <button type="submit" class="cozy-btn-secondary px-3 py-1.5 rounded-full text-xs font-medium inline-flex items-center gap-1">
+                <i data-lucide="check" class="w-3.5 h-3.5"></i> Purchased
+              </button>
+            </form>
+            {% endif %}
+
+            {% if item.product_link %}
+            <a href="{{ item.product_link }}" target="_blank" rel="noopener noreferrer"
+              class="cozy-btn-secondary px-3 py-1.5 rounded-full text-xs font-medium inline-flex items-center gap-1">
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Link
+            </a>
+            {% endif %}
+
+            <div class="ml-auto flex items-center gap-1">
+              <button type="button"
+                data-edit-wishlist
+                data-action="{{ url_for('wishlist.edit_item', item_id=item.id) }}"
+                data-name="{{ item.name }}"
+                data-description="{{ item.description or '' }}"
+                data-category="{{ item.category }}"
+                data-price="{{ item.estimated_price }}"
+                data-saved="{{ item.saved_amount }}"
+                data-priority="{{ item.priority }}"
+                data-status="{{ item.status }}"
+                data-target-date="{{ item.target_date.isoformat() if item.target_date else '' }}"
+                data-image-url="{{ item.image_url or '' }}"
+                data-product-link="{{ item.product_link or '' }}"
+                data-favorite="{{ '1' if item.is_favorite else '0' }}"
+                class="p-2 rounded-full text-[var(--text-muted)] hover:bg-[var(--bg-soft)] hover:text-[var(--text-main)]" title="Edit">
+                <i data-lucide="pencil" class="w-4 h-4"></i>
+              </button>
+
+              <form action="{{ url_for('wishlist.delete_item', item_id=item.id) }}" method="POST"
+                data-confirm="Remove '{{ item.name }}' from your wishlist?">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="p-2 rounded-full text-[var(--text-muted)] hover:bg-rose-50 hover:text-rose-600" title="Delete">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <!-- List View -->
+    <div class="space-y-3">
+      {% for item in items %}
+      <article class="cozy-card p-4 flex flex-col sm:flex-row sm:items-center gap-4">
+        {% if item.image_path %}
+        <img src="{{ url_for('static', filename=item.image_path) }}" alt="{{ item.name }}" class="w-20 h-20 rounded-2xl object-cover shrink-0 border border-[var(--border-soft)]">
+        {% elif item.image_url %}
+        <img src="{{ item.image_url }}" alt="{{ item.name }}" class="w-20 h-20 rounded-2xl object-cover shrink-0 border border-[var(--border-soft)]">
+        {% else %}
+        <div class="w-20 h-20 rounded-2xl bg-[var(--bg-soft)] flex items-center justify-center shrink-0 text-[var(--text-muted)]">
+          <i data-lucide="gift" class="w-6 h-6"></i>
+        </div>
+        {% endif %}
+
+        <div class="flex-1 min-w-0">
+          <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
+            <span>{{ item.category }}</span>
+            <span>·</span>
+            <span>{{ item.priority }} Priority</span>
+            <span>·</span>
+            <span class="font-medium text-[var(--text-main)]">{{ item.status }}</span>
+            {% if item.target_date %}
+            <span>· Target {{ item.target_date.strftime('%b %d, %Y') }}</span>
+            {% endif %}
+          </div>
+          <h3 class="font-serif text-lg font-semibold text-[var(--text-main)] mt-0.5">{{ item.name }}</h3>
+          {% if item.description %}
+          <p class="text-xs text-[var(--text-muted)] truncate">{{ item.description }}</p>
+          {% endif %}
+          <div class="mt-2 flex items-center gap-3 max-w-md">
+            <div class="flex-1 h-2 rounded-full bg-[var(--bg-soft)] overflow-hidden">
+              <div class="h-full rounded-full bg-[var(--accent)]" style="width: {{ item.progress_percent }}%;"></div>
+            </div>
+            <span class="text-xs font-medium text-[var(--text-muted)]">{{ item.progress_percent }}%</span>
+          </div>
+        </div>
+
+        <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
+          <div class="text-right">
+            <p class="font-semibold text-[var(--text-main)]">{{ item.estimated_price|format_money(currency_symbol) }}</p>
+            <p class="text-xs text-[var(--text-muted)]">{{ item.saved_amount|format_money(currency_symbol) }} saved</p>
+          </div>
+          <div class="flex items-center gap-1">
+            <button type="button" data-favorite-toggle data-url="{{ url_for('wishlist.toggle_favorite', item_id=item.id) }}"
+              class="p-2 rounded-full hover:bg-[var(--bg-soft)]">
+              <i data-lucide="heart" class="w-4 h-4 {{ 'fill-rose-400 text-rose-500' if item.is_favorite else 'text-[var(--text-muted)]' }}"></i>
+            </button>
+            <button type="button"
+              data-edit-wishlist
+              data-action="{{ url_for('wishlist.edit_item', item_id=item.id) }}"
+              data-name="{{ item.name }}"
+              data-description="{{ item.description or '' }}"
+              data-category="{{ item.category }}"
+              data-price="{{ item.estimated_price }}"
+              data-saved="{{ item.saved_amount }}"
+              data-priority="{{ item.priority }}"
+              data-status="{{ item.status }}"
+              data-target-date="{{ item.target_date.isoformat() if item.target_date else '' }}"
+              data-image-url="{{ item.image_url or '' }}"
+              data-product-link="{{ item.product_link or '' }}"
+              data-favorite="{{ '1' if item.is_favorite else '0' }}"
+              class="p-2 rounded-full text-[var(--text-muted)] hover:bg-[var(--bg-soft)]">
+              <i data-lucide="pencil" class="w-4 h-4"></i>
+            </button>
+            <form action="{{ url_for('wishlist.delete_item', item_id=item.id) }}" method="POST"
+              data-confirm="Remove '{{ item.name }}' from your wishlist?">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="p-2 rounded-full text-[var(--text-muted)] hover:text-rose-600">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% else %}
+    {{ empty_state('gift', 'Your wishlist is empty', 'Save things you dream of owning or experiencing, set target dates, and gently track your savings.', 'Add First Wishlist Item', modal_target='wishlist-add-modal') }}
+  {% endif %}
+</div>
+
+<!-- Add Wishlist Modal -->
+<div id="wishlist-add-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-[2px] overflow-y-auto">
+  <div class="w-full max-w-xl rounded-3xl bg-[var(--bg-card)] border border-[var(--border-soft)] shadow-xl p-6 sm:p-7 my-8">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="font-serif text-2xl font-semibold text-[var(--text-main)]">Add to Wishlist</h2>
+      <button type="button" data-modal-close class="p-1.5 rounded-full hover:bg-[var(--bg-soft)] text-[var(--text-muted)]">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <form action="{{ url_for('wishlist.add_item') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Item Name *</label>
+          <input type="text" name="name" required maxlength="140" placeholder="Ceramic Matcha Bowl" class="cozy-input w-full px-3.5 py-2 rounded-xl text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Category</label>
+          <select name="category" class="cozy-input w-full px-3.5 py-2 rounded-xl text-sm">
+            {% for cat in categories %}
+            <option value="{{ cat }}">{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Description</label>
+        <textarea name="description" rows="2" placeholder="Notes, shade, size, or why you love it..." class="cozy-input w-full px-3.5 py-2 rounded-xl text-sm"></textarea>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div>
+          <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Est. Price</label>
+          <input type="number" name="estimated_price" step="0.01" min="0" value="0" class="cozy-input w-full px-3 py-2 rounded-xl text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Saved So Far</label>
+          <input type="number" name="saved_amount" step="0.01" min="0" value="0" class="cozy-input w-full px-3 py-2 rounded-xl text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Priority</label>
+          <select name="priority" class="cozy-input w-full px-3 py-2 rounded-xl text-sm">
+            {% for pr in priorities %}
+            <option value="{{ pr }}" {{ 'selected' if pr == 'Medium' else '' }}>{{ pr }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Status</label>
+          <select name="status" class="cozy-input w-full px-3 py-2 rounded-xl text-sm">
+            {% for st in statuses %}
+            <option value="{{ st }}">{{ st }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Target Date</label>
+          <input type="date" name="target_date" class="cozy-input w-full px-3.5 py-2 rounded-xl text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Product Link</label>
+          <input type="url" name="product_link" placeholder="https://..." class="cozy-input w-full px-3.5 py-2 rounded-xl text-sm">
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4 items-start">
+        <div>
+          <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Upload Photo</label>
+          <input type="file" name="image_file" accept="image/*" data-preview-target="#add-wishlist-preview"
+            class="block w-full text-xs text-[var(--text-muted)] file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:bg-[var(--bg-soft)] file:text-[var(--text-main)]">
+          <img id="add-wishlist-preview" class="hidden mt-2 w-24 h-24 object-cover rounded-xl border border-[var(--border-soft)]" alt="Preview">
+        </div>
+        <div>
+          <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Or Image URL</label>
+          <input type="url" name="image_url" placeholder="https://..." class="cozy-input w-full px-3.5 py-2 rounded-xl text-sm">
+        </div>
+      </div>
+
+      <label class="inline-flex items-center gap-2 text-sm text-[var(--text-main)] cursor-pointer">
+        <input type="checkbox" name="is_favorite" value="1" class="accent-[var(--accent)]">
+        <span>Mark as favorite</span>
+      </label>
+
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button type="button" data-modal-close class="cozy-btn-secondary px-4 py-2 rounded-full text-sm font-medium">Cancel</button>
+        <button type="submit" class="cozy-btn-primary px-5 py-2 rounded-full text-sm font-medium">Save Item</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Edit Wishlist Modal -->
+<div id="wishlist-edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/40 backdrop-blur-[2px] overflow-y-auto">
+  <div class="w-full max-w-xl rounded-3xl bg-[var(--bg-card)] border border-[var(--border-soft)] shadow-xl p-6 sm:p-7 my-8">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="font-serif text-2xl font-semibold text-[var(--text-main)]">Edit Wishlist Item</h2>
+      <button type="button" data-modal-close class="p-1.5 rounded-full hover:bg-[var(--bg-soft)] text-[var(--text-muted)]">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <form id="wishlist-edit-form" action="" method="POST" enctype="multipart/form-data" class="space-y-4">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Item Name *</label>
+          <input type="text" name="name" id="edit-wl-name" required maxlength="140" class="cozy-input w-full px-3.5 py-2 rounded-xl text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Category</label>
+          <select name="category" id="edit-wl-category" class="cozy-input w-full px-3.5 py-2 rounded-xl text-sm">
+            {% for cat in categories %}
+            <option value="{{ cat }}">{{ cat }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Description</label>
+        <textarea name="description" id="edit-wl-description" rows="2" class="cozy-input w-full px-3.5 py-2 rounded-xl text-sm"></textarea>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div>
+          <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Est. Price</label>
+          <input type="number" name="estimated_price" id="edit-wl-price" step="0.01" min="0" class="cozy-input w-full px-3 py-2 rounded-xl text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Saved So Far</label>
+          <input type="number" name="saved_amount" id="edit-wl-saved" step="0.01" min="0" class="cozy-input w-full px-3 py-2 rounded-xl text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Priority</label>
+          <select name="priority" id="edit-wl-priority" class="cozy-input w-full px-3 py-2 rounded-xl text-sm">
+            {% for pr in priorities %}
+            <option value="{{ pr }}">{{ pr }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Status</label>
+          <select name="status" id="edit-wl-status" class="cozy-input w-full px-3 py-2 rounded-xl text-sm">
+            {% for st in statuses %}
+            <option value="{{ st }}">{{ st }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Target Date</label>
+          <input type="date" name="target_date" id="edit-wl-target-date" class="cozy-input w-full px-3.5 py-2 rounded-xl text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Product Link</label>
+          <input type="url" name="product_link" id="edit-wl-product-link" class="cozy-input w-full px-3.5 py-2 rounded-xl text-sm">
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Replace Photo</label>
+          <input type="file" name="image_file" accept="image/*"
+            class="block w-full text-xs text-[var(--text-muted)] file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:bg-[var(--bg-soft)] file:text-[var(--text-main)]">
+          <label class="inline-flex items-center gap-1.5 text-xs text-[var(--text-muted)] mt-2">
+            <input type="checkbox" name="remove_image" value="1" class="accent-[var(--accent)]">
+            <span>Remove uploaded photo</span>
+          </label>
+        </div>
+        <div>
+          <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Or Image URL</label>
+          <input type="url" name="image_url" id="edit-wl-image-url" class="cozy-input w-full px-3.5 py-2 rounded-xl text-sm">
+        </div>
+      </div>
+
+      <label class="inline-flex items-center gap-2 text-sm text-[var(--text-main)] cursor-pointer">
+        <input type="checkbox" name="is_favorite" id="edit-wl-favorite" value="1" class="accent-[var(--accent)]">
+        <span>Mark as favorite</span>
+      </label>
+
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button type="button" data-modal-close class="cozy-btn-secondary px-4 py-2 rounded-full text-sm font-medium">Cancel</button>
+        <button type="submit" class="cozy-btn-primary px-5 py-2 rounded-full text-sm font-medium">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

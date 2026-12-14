@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Page Not Found{% endblock %}
+
+{% block content %}
+<div class="cozy-card p-12 text-center max-w-lg mx-auto my-12">
+  <p class="font-serif text-5xl text-[var(--accent)] font-semibold">404</p>
+  <h1 class="font-serif text-2xl font-semibold text-[var(--text-main)] mt-3">This page wandered off</h1>
+  <p class="text-sm text-[var(--text-muted)] mt-2">We couldn't find the corner of your little life you were looking for.</p>
+  <a href="{{ url_for('main.dashboard') }}" class="cozy-btn-primary inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-medium mt-6">
+    <i data-lucide="home" class="w-4 h-4"></i>
+    Back to Dashboard
+  </a>
+</div>
+{% endblock %}

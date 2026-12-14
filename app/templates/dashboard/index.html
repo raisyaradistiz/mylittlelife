@@ -1,0 +1,359 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="space-y-7">
+  <!-- Welcome Banner -->
+  <section class="cozy-banner rounded-3xl p-6 sm:p-8 border border-[var(--border-soft)] relative overflow-hidden">
+    <!-- Subtle decorative botanical & star accents -->
+    <svg class="hidden sm:block absolute right-6 top-5 w-16 h-16 text-[var(--accent)] opacity-30 pointer-events-none" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M32 10c4 8 10 12 18 14-8 2-14 6-18 14-4-8-10-12-18-14 8-2 14-6 18-14z"/>
+      <circle cx="14" cy="46" r="2.5"/>
+      <circle cx="50" cy="44" r="2"/>
+    </svg>
+
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 relative z-10">
+      <div>
+        <div class="inline-flex items-center gap-2 text-xs font-medium px-3 py-1 rounded-full bg-[var(--bg-card)]/80 border border-[var(--border-soft)] text-[var(--text-muted)] mb-3">
+          <i data-lucide="calendar-days" class="w-3.5 h-3.5 text-[var(--accent)]"></i>
+          <span>{{ today.strftime('%A, %B %d, %Y') }}</span>
+        </div>
+        <h1 class="font-serif text-2xl sm:text-4xl font-semibold text-[var(--text-main)]">
+          {{ greeting }}, {{ current_user.display_name }}
+        </h1>
+        <p class="text-sm sm:text-base text-[var(--text-muted)] mt-1.5 max-w-xl">
+          Welcome back to your little space. Capture today's gentle moments, check in on your wishes, and curate the things you love.
+        </p>
+      </div>
+
+      <!-- Quick Add Actions -->
+      <div class="flex flex-wrap gap-2.5">
+        <a href="{{ url_for('journal.create_entry') }}" class="cozy-btn-primary inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-medium shadow-sm">
+          <i data-lucide="feather" class="w-4 h-4"></i>
+          New Memory
+        </a>
+        <a href="{{ url_for('wishlist.index', open='add') }}" class="cozy-btn-secondary inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-medium">
+          <i data-lucide="gift" class="w-4 h-4"></i>
+          Add Wish
+        </a>
+        <a href="{{ url_for('collections.index', open='add') }}" class="cozy-btn-secondary inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-medium">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          Save Favorite
+        </a>
+        <a href="{{ url_for('mood.index') }}" class="cozy-btn-secondary inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-medium">
+          {% if today_mood %}
+          <span>{{ today_mood.emoji }}</span>
+          <span>Mood: {{ today_mood.mood }}</span>
+          {% else %}
+          <i data-lucide="smile" class="w-4 h-4"></i>
+          <span>Log Mood</span>
+          {% endif %}
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Summary Statistics -->
+  <section class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <a href="{{ url_for('wishlist.index') }}" class="cozy-card p-5 hover:-translate-y-0.5 transition group">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">Wishlist</span>
+        <span class="w-9 h-9 rounded-2xl bg-[var(--pink-soft)] flex items-center justify-center text-[var(--cocoa)]">
+          <i data-lucide="gift" class="w-4 h-4"></i>
+        </span>
+      </div>
+      <p class="font-serif text-3xl font-semibold text-[var(--text-main)] mt-3">{{ stats.wishlist_total }}</p>
+      <p class="text-xs text-[var(--text-muted)] mt-1">
+        {{ stats.wishlist_purchased }} purchased · {{ stats.wishlist_saving }} saving
+      </p>
+    </a>
+
+    <a href="{{ url_for('collections.index') }}" class="cozy-card p-5 hover:-translate-y-0.5 transition group">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">Collections</span>
+        <span class="w-9 h-9 rounded-2xl bg-[var(--lavender)] flex items-center justify-center text-[var(--cocoa)]">
+          <i data-lucide="layout-grid" class="w-4 h-4"></i>
+        </span>
+      </div>
+      <p class="font-serif text-3xl font-semibold text-[var(--text-main)] mt-3">{{ stats.collections_count }}</p>
+      <p class="text-xs text-[var(--text-muted)] mt-1">
+        Across {{ stats.categories_count }} categories
+      </p>
+    </a>
+
+    <a href="{{ url_for('journal.index') }}" class="cozy-card p-5 hover:-translate-y-0.5 transition group">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">Memories</span>
+        <span class="w-9 h-9 rounded-2xl bg-[var(--sage-green)] flex items-center justify-center text-[var(--cocoa)]">
+          <i data-lucide="book-heart" class="w-4 h-4"></i>
+        </span>
+      </div>
+      <p class="font-serif text-3xl font-semibold text-[var(--text-main)] mt-3">{{ stats.memories_count }}</p>
+      <p class="text-xs text-[var(--text-muted)] mt-1">
+        {{ stats.photos_count }} scrapbook photos saved
+      </p>
+    </a>
+
+    <a href="{{ url_for('mood.index') }}" class="cozy-card p-5 hover:-translate-y-0.5 transition group">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">Today's Mood</span>
+        <span class="w-9 h-9 rounded-2xl bg-[var(--bg-soft)] flex items-center justify-center text-lg">
+          {{ today_mood.emoji if today_mood else '🌿' }}
+        </span>
+      </div>
+      <p class="font-serif text-2xl sm:text-3xl font-semibold text-[var(--text-main)] mt-3">
+        {{ today_mood.mood if today_mood else 'Check in' }}
+      </p>
+      <p class="text-xs text-[var(--text-muted)] mt-1">
+        {% if today_mood %}Intensity {{ today_mood.intensity }}/5{% else %}Record how you feel today{% endif %}
+      </p>
+    </a>
+  </section>
+
+  <!-- Main Grid: Left 8 cols, Right 4 cols -->
+  <div class="grid lg:grid-cols-12 gap-6">
+    <!-- Left Column -->
+    <div class="lg:col-span-8 space-y-6">
+      <!-- Wishlist Progress Overview -->
+      <section class="cozy-card p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="font-serif text-xl font-semibold text-[var(--text-main)]">Wishlist Progress</h2>
+            <p class="text-xs text-[var(--text-muted)] mt-0.5">Active savings toward items you're dreaming of</p>
+          </div>
+          <a href="{{ url_for('wishlist.index') }}" class="text-xs font-medium text-[var(--cocoa)] hover:underline inline-flex items-center gap-1">
+            View all <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </a>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-[var(--bg-soft)] border border-[var(--border-soft)]">
+          <div class="flex items-baseline justify-between gap-2 text-sm mb-2">
+            <span class="font-medium text-[var(--text-main)]">
+              {{ stats.total_saved|format_money(currency_symbol) }} saved
+              <span class="text-[var(--text-muted)] font-normal">of {{ stats.total_estimated|format_money(currency_symbol) }}</span>
+            </span>
+            <span class="font-semibold text-[var(--cocoa)]">{{ stats.wishlist_progress_pct }}%</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-[var(--bg-card)] overflow-hidden border border-[var(--border-soft)]">
+            <div class="h-full rounded-full bg-[var(--accent)] transition-all duration-500" style="width: {{ stats.wishlist_progress_pct }}%;"></div>
+          </div>
+          <div class="mt-3 flex flex-wrap gap-3 text-xs text-[var(--text-muted)]">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[var(--dusty-rose)]"></span> Want to Buy: {{ stats.wishlist_want }}</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[var(--accent)]"></span> Saving: {{ stats.wishlist_saving }}</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Purchased: {{ stats.wishlist_purchased }}</span>
+          </div>
+        </div>
+
+        {% if recent_wishlist %}
+        <div class="mt-4 grid sm:grid-cols-2 gap-3">
+          {% for item in recent_wishlist %}
+          <div class="flex items-center gap-3 p-3 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-card)]">
+            {% if item.display_image %}
+            <img src="{{ item.display_image if item.image_url and not item.image_path else url_for('static', filename=item.image_path) }}"
+              alt="{{ item.name }}" class="w-12 h-12 rounded-xl object-cover shrink-0 border border-[var(--border-soft)]">
+            {% else %}
+            <div class="w-12 h-12 rounded-xl bg-[var(--pink-soft)] flex items-center justify-center shrink-0 text-[var(--cocoa)]">
+              <i data-lucide="gift" class="w-5 h-5"></i>
+            </div>
+            {% endif %}
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-medium text-[var(--text-main)] truncate">{{ item.name }}</p>
+              <p class="text-xs text-[var(--text-muted)]">{{ item.estimated_price|format_money(currency_symbol) }} · {{ item.status }}</p>
+              <div class="w-full h-1.5 rounded-full bg-[var(--bg-soft)] mt-1.5 overflow-hidden">
+                <div class="h-full rounded-full bg-[var(--accent)]" style="width: {{ item.progress_percent }}%;"></div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-sm text-[var(--text-muted)] mt-4">Your wishlist is waiting for its first dream item.</p>
+        {% endif %}
+      </section>
+
+      <!-- Recently Written Memories -->
+      <section class="cozy-card p-6">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="font-serif text-xl font-semibold text-[var(--text-main)]">Recently Written Memories</h2>
+            <p class="text-xs text-[var(--text-muted)] mt-0.5">Little chapters from your journal</p>
+          </div>
+          <a href="{{ url_for('journal.index') }}" class="text-xs font-medium text-[var(--cocoa)] hover:underline inline-flex items-center gap-1">
+            Open journal <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </a>
+        </div>
+
+        {% if recent_memories %}
+        <div class="space-y-3">
+          {% for entry in recent_memories %}
+          <a href="{{ url_for('journal.detail', entry_id=entry.id) }}"
+            class="flex flex-col sm:flex-row gap-4 p-4 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-soft)]/50 hover:bg-[var(--bg-soft)] transition">
+            {% if entry.photos %}
+            <div class="polaroid-thumb shrink-0 w-full sm:w-24 h-32 sm:h-24 rounded-xl overflow-hidden bg-white p-1.5 border border-[var(--border-soft)] shadow-sm">
+              <img src="{{ url_for('static', filename=entry.photos[0].image_path) }}" alt="{{ entry.title }}"
+                class="w-full h-full object-cover rounded-lg">
+            </div>
+            {% endif %}
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
+                <span>{{ entry.entry_date.strftime('%b %d, %Y') }}</span>
+                <span>·</span>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--bg-card)] border border-[var(--border-soft)]">
+                  {{ mood_meta.get(entry.mood, {}).get('emoji', '🌿') }} {{ entry.mood }}
+                </span>
+              </div>
+              <h3 class="font-serif text-lg font-semibold text-[var(--text-main)] mt-1 truncate">{{ entry.title }}</h3>
+              <p class="text-sm text-[var(--text-muted)] mt-1 line-clamp-2">{{ entry.content }}</p>
+            </div>
+          </a>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="p-6 rounded-2xl bg-[var(--bg-soft)] text-center">
+          <p class="text-sm text-[var(--text-muted)]">No journal entries yet. Write about a small joy from today!</p>
+          <a href="{{ url_for('journal.create_entry') }}" class="cozy-btn-primary inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium mt-3">
+            <i data-lucide="feather" class="w-3.5 h-3.5"></i>
+            Write First Memory
+          </a>
+        </div>
+        {% endif %}
+      </section>
+
+      <!-- Recently Added Collections -->
+      <section class="cozy-card p-6">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="font-serif text-xl font-semibold text-[var(--text-main)]">Recently Collected</h2>
+            <p class="text-xs text-[var(--text-muted)] mt-0.5">Books, cafes, recipes & inspirations</p>
+          </div>
+          <a href="{{ url_for('collections.index') }}" class="text-xs font-medium text-[var(--cocoa)] hover:underline inline-flex items-center gap-1">
+            Browse boards <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </a>
+        </div>
+
+        {% if recent_collections %}
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {% for c in recent_collections %}
+          <a href="{{ url_for('collections.detail', item_id=c.id) }}" class="group block rounded-2xl overflow-hidden border border-[var(--border-soft)] bg-[var(--bg-card)] hover:-translate-y-0.5 transition">
+            <div class="aspect-[4/3] bg-[var(--lavender)]/50 overflow-hidden">
+              {% if c.cover_image %}
+              <img src="{{ url_for('static', filename=c.cover_image) }}" alt="{{ c.title }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+              {% else %}
+              <div class="w-full h-full flex items-center justify-center text-[var(--cocoa)]/60">
+                <i data-lucide="{{ c.category.icon }}" class="w-6 h-6"></i>
+              </div>
+              {% endif %}
+            </div>
+            <div class="p-2.5">
+              <p class="text-[11px] text-[var(--text-muted)] truncate">{{ c.category.name }}</p>
+              <p class="text-sm font-medium text-[var(--text-main)] truncate">{{ c.title }}</p>
+            </div>
+          </a>
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-sm text-[var(--text-muted)]">Save your favorite books, cafes, films, or recipes into visual boards.</p>
+        {% endif %}
+      </section>
+    </div>
+
+    <!-- Right Column: Throwback + Mini Calendar + Upcoming -->
+    <div class="lg:col-span-4 space-y-6">
+      <!-- Memory Throwback -->
+      <section class="cozy-card p-6 relative washi-card">
+        <div class="flex items-center justify-between mb-3">
+          <span class="inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-wider text-[var(--cocoa)]">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[var(--accent)]"></i>
+            Memory Throwback
+          </span>
+          <button type="button" id="shuffle-throwback-btn" data-url="{{ url_for('journal.random_memory', format='json') }}"
+            class="text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-main)] inline-flex items-center gap-1">
+            <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
+            Shuffle
+          </button>
+        </div>
+
+        <div id="throwback-content">
+          {% if throwback_memory %}
+          <p class="text-xs text-[var(--text-muted)]">
+            {{ throwback_memory.entry_date.strftime('%B %d, %Y') }} · {{ mood_meta.get(throwback_memory.mood, {}).get('emoji', '🌿') }} {{ throwback_memory.mood }}
+          </p>
+          <h3 class="font-serif text-lg font-semibold text-[var(--text-main)] mt-1">
+            {{ throwback_memory.title }}
+          </h3>
+          {% if throwback_memory.photos %}
+          <img src="{{ url_for('static', filename=throwback_memory.photos[0].image_path) }}" alt="{{ throwback_memory.title }}"
+            class="w-full h-36 object-cover rounded-2xl mt-3 border border-[var(--border-soft)]">
+          {% endif %}
+          <p class="text-sm text-[var(--text-muted)] mt-2.5 line-clamp-3 leading-relaxed">
+            {{ throwback_memory.content }}
+          </p>
+          <a href="{{ url_for('journal.detail', entry_id=throwback_memory.id) }}"
+            class="inline-flex items-center gap-1 text-xs font-medium text-[var(--cocoa)] mt-3 hover:underline">
+            Read full memory <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </a>
+          {% else %}
+          <p class="text-sm text-[var(--text-muted)] py-3">
+            Once you save memories in your journal, a random throwback will appear here to brighten your day.
+          </p>
+          {% endif %}
+        </div>
+      </section>
+
+      <!-- Mini Calendar -->
+      <section class="cozy-card p-6">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-serif text-lg font-semibold text-[var(--text-main)]">{{ today.strftime('%B %Y') }}</h2>
+          <a href="{{ url_for('calendar.index') }}" class="text-xs font-medium text-[var(--cocoa)] hover:underline">Full Calendar</a>
+        </div>
+
+        <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-medium text-[var(--text-muted)] mb-1.5">
+          <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+        </div>
+        <div class="grid grid-cols-7 gap-1 text-center text-xs">
+          {% for week in month_weeks %}
+            {% for day in week %}
+            {% set is_curr = day.month == today.month %}
+            {% set is_today = day == today %}
+            {% set has_activity = day in active_dates %}
+            <a href="{{ url_for('calendar.index', year=day.year, month=day.month, selected=day.isoformat()) }}"
+              class="h-8 rounded-xl flex flex-col items-center justify-center relative transition
+              {{ 'bg-[var(--accent)] text-white font-semibold shadow-sm' if is_today else ('text-[var(--text-main)] hover:bg-[var(--bg-soft)]' if is_curr else 'text-[var(--text-muted)] opacity-40') }}">
+              <span>{{ day.day }}</span>
+              {% if has_activity %}
+              <span class="w-1 h-1 rounded-full {{ 'bg-white' if is_today else 'bg-[var(--accent)]' }} absolute bottom-1"></span>
+              {% endif %}
+            </a>
+            {% endfor %}
+          {% endfor %}
+        </div>
+
+        <!-- Upcoming Events -->
+        <div class="mt-5 pt-4 border-t border-[var(--border-soft)]">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">Upcoming Plans</h3>
+            <a href="{{ url_for('calendar.index', open='add') }}" class="text-xs text-[var(--cocoa)] hover:underline">+ Add</a>
+          </div>
+          {% if upcoming_events %}
+          <ul class="space-y-2">
+            {% for ev in upcoming_events %}
+            <li class="flex items-center justify-between gap-2 text-xs p-2.5 rounded-xl bg-[var(--bg-soft)]">
+              <div class="min-w-0">
+                <p class="font-medium text-[var(--text-main)] truncate">{{ ev.title }}</p>
+                <p class="text-[var(--text-muted)]">{{ ev.event_date.strftime('%b %d') }}{% if ev.event_time %} · {{ ev.event_time }}{% endif %}</p>
+              </div>
+              <span class="px-2 py-0.5 rounded-full bg-[var(--bg-card)] border border-[var(--border-soft)] text-[10px] text-[var(--text-muted)] shrink-0">
+                {{ ev.category }}
+              </span>
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <p class="text-xs text-[var(--text-muted)]">No upcoming plans scheduled yet.</p>
+          {% endif %}
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

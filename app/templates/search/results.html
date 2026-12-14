@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% from "partials/_empty_state.html" import empty_state %}
+{% block title %}Search Results{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+  <div>
+    <h1 class="font-serif text-3xl font-semibold text-[var(--text-main)]">
+      {% if query %}Search results for "{{ query }}"{% else %}Global Search{% endif %}
+    </h1>
+    {% if query %}
+    <p class="text-sm text-[var(--text-muted)] mt-1">Found {{ total_hits }} matching record{{ 's' if total_hits != 1 else '' }} across your space.</p>
+    {% endif %}
+  </div>
+
+  {% if not query %}
+    {{ empty_state('search', 'Search your little life', 'Type a keyword in the search bar above to find wishlist items, collections, journal memories, or calendar plans.') }}
+  {% elif total_hits == 0 %}
+    {{ empty_state('search-x', 'No matches found', 'Try another keyword or check your spelling.', 'Back to Dashboard', cta_href=url_for('main.dashboard')) }}
+  {% else %}
+    {% if wishlist_results %}
+    <section class="cozy-card p-6 space-y-3">
+      <h2 class="font-serif text-xl font-semibold text-[var(--text-main)]">Wishlist ({{ wishlist_results|length }})</h2>
+      <div class="grid sm:grid-cols-2 gap-3">
+        {% for item in wishlist_results %}
+        <a href="{{ url_for('wishlist.index', q=item.name) }}" class="p-3.5 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-soft)]/50 hover:bg-[var(--bg-soft)] transition">
+          <p class="font-medium text-[var(--text-main)]">{{ item.name }}</p>
+          <p class="text-xs text-[var(--text-muted)] mt-0.5">{{ item.category }} · {{ item.status }} · {{ item.estimated_price|format_money(currency_symbol) }}</p>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    {% if collection_results %}
+    <section class="cozy-card p-6 space-y-3">
+      <h2 class="font-serif text-xl font-semibold text-[var(--text-main)]">Collections ({{ collection_results|length }})</h2>
+      <div class="grid sm:grid-cols-2 gap-3">
+        {% for item in collection_results %}
+        <a href="{{ url_for('collections.detail', item_id=item.id) }}" class="p-3.5 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-soft)]/50 hover:bg-[var(--bg-soft)] transition">
+          <p class="font-medium text-[var(--text-main)]">{{ item.title }}</p>
+          <p class="text-xs text-[var(--text-muted)] mt-0.5">{{ item.category.name }}{% if item.subtitle %} · {{ item.subtitle }}{% endif %}</p>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    {% if journal_results %}
+    <section class="cozy-card p-6 space-y-3">
+      <h2 class="font-serif text-xl font-semibold text-[var(--text-main)]">Memory Journal ({{ journal_results|length }})</h2>
+      <div class="space-y-2.5">
+        {% for entry in journal_results %}
+        <a href="{{ url_for('journal.detail', entry_id=entry.id) }}" class="block p-3.5 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-soft)]/50 hover:bg-[var(--bg-soft)] transition">
+          <div class="flex items-center justify-between text-xs text-[var(--text-muted)]">
+            <span>{{ entry.entry_date.strftime('%b %d, %Y') }}</span>
+            <span>{{ entry.mood }}</span>
+          </div>
+          <p class="font-medium text-[var(--text-main)] mt-1">{{ entry.title }}</p>
+          <p class="text-xs text-[var(--text-muted)] line-clamp-2 mt-0.5">{{ entry.content }}</p>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+
+    {% if event_results %}
+    <section class="cozy-card p-6 space-y-3">
+      <h2 class="font-serif text-xl font-semibold text-[var(--text-main)]">Calendar Events ({{ event_results|length }})</h2>
+      <div class="grid sm:grid-cols-2 gap-3">
+        {% for ev in event_results %}
+        <a href="{{ url_for('calendar.index', year=ev.event_date.year, month=ev.event_date.month, selected=ev.event_date.isoformat()) }}"
+          class="p-3.5 rounded-2xl border border-[var(--border-soft)] bg-[var(--bg-soft)]/50 hover:bg-[var(--bg-soft)] transition">
+          <p class="font-medium text-[var(--text-main)]">{{ ev.title }}</p>
+          <p class="text-xs text-[var(--text-muted)] mt-0.5">{{ ev.event_date.strftime('%b %d, %Y') }} · {{ ev.category }}</p>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

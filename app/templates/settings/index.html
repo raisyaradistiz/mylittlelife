@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% block title %}Profile & Settings{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+  <div>
+    <h1 class="font-serif text-3xl font-semibold text-[var(--text-main)]">Profile & Settings</h1>
+    <p class="text-sm text-[var(--text-muted)] mt-1">Personalize your identity, pastel accent palette, theme mode, and reminders.</p>
+  </div>
+
+  <!-- Profile Section -->
+  <section class="cozy-card p-6 sm:p-7">
+    <h2 class="font-serif text-xl font-semibold text-[var(--text-main)] mb-4">Personal Profile</h2>
+    <form action="{{ url_for('settings.update_profile') }}" method="POST" enctype="multipart/form-data" class="space-y-5">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="flex flex-col sm:flex-row sm:items-center gap-5">
+        <div class="relative shrink-0">
+          {% if current_user.profile_picture %}
+          <img id="avatar-preview" src="{{ url_for('static', filename=current_user.profile_picture) }}" alt="{{ current_user.display_name }}"
+            class="w-20 h-20 rounded-full object-cover border-2 border-[var(--border-soft)] shadow-sm">
+          {% else %}
+          <div id="avatar-fallback" class="w-20 h-20 rounded-full bg-[var(--accent-soft)] border-2 border-[var(--border-soft)] flex items-center justify-center text-2xl font-serif font-semibold text-[var(--text-main)]">
+            {{ current_user.display_name[:1]|upper }}
+          </div>
+          <img id="avatar-preview" class="hidden w-20 h-20 rounded-full object-cover border-2 border-[var(--border-soft)] shadow-sm" alt="Avatar preview">
+          {% endif %}
+        </div>
+
+        <div class="space-y-2">
+          <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">Profile Picture</label>
+          <input type="file" name="profile_picture" accept="image/*" data-preview-target="#avatar-preview"
+            class="block w-full text-xs text-[var(--text-muted)] file:mr-3 file:py-1.5 file:px-4 file:rounded-full file:border-0 file:bg-[var(--bg-soft)] file:text-[var(--text-main)] file:font-medium">
+          {% if current_user.profile_picture %}
+          <label class="inline-flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
+            <input type="checkbox" name="remove_avatar" value="1" class="accent-[var(--accent)]">
+            <span>Remove current photo</span>
+          </label>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Display Name *</label>
+          <input type="text" name="display_name" value="{{ current_user.display_name }}" required maxlength="80" class="cozy-input w-full px-3.5 py-2 rounded-xl text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Username *</label>
+          <input type="text" name="username" value="{{ current_user.username }}" required maxlength="50" class="cozy-input w-full px-3.5 py-2 rounded-xl text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Email *</label>
+          <input type="email" name="email" value="{{ current_user.email }}" required maxlength="120" class="cozy-input w-full px-3.5 py-2 rounded-xl text-sm">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Short Bio / Motto</label>
+        <textarea name="bio" rows="2" maxlength="300" placeholder="Slow mornings, oat lattes, and collecting little joys..."
+          class="cozy-input w-full px-3.5 py-2 rounded-xl text-sm">{{ current_user.bio or '' }}</textarea>
+      </div>
+
+      <div class="flex justify-end">
+        <button type="submit" class="cozy-btn-primary px-5 py-2 rounded-full text-sm font-medium shadow-sm">
+          Save Profile
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Theme & Preferences -->
+  <section class="cozy-card p-6 sm:p-7">
+    <h2 class="font-serif text-xl font-semibold text-[var(--text-main)] mb-4">Appearance & Preferences</h2>
+    <form action="{{ url_for('settings.update_preferences') }}" method="POST" class="space-y-6">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <!-- Light / Dark Mode -->
+      <div>
+        <span class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-2">Theme Mode</span>
+        <div class="grid grid-cols-2 gap-3 max-w-sm">
+          <label class="cursor-pointer">
+            <input type="radio" name="theme_mode" value="light" {{ 'checked' if user_settings.theme_mode == 'light' else '' }} class="peer sr-only">
+            <div class="p-3.5 rounded-2xl border border-[var(--border-soft)] flex items-center gap-2.5 peer-checked:border-[var(--accent)] peer-checked:bg-[var(--accent-soft)]">
+              <i data-lucide="sun" class="w-4 h-4"></i>
+              <span class="text-sm font-medium">Warm Cream (Light)</span>
+            </div>
+          </label>
+          <label class="cursor-pointer">
+            <input type="radio" name="theme_mode" value="dark" {{ 'checked' if user_settings.theme_mode == 'dark' else '' }} class="peer sr-only">
+            <div class="p-3.5 rounded-2xl border border-[var(--border-soft)] flex items-center gap-2.5 peer-checked:border-[var(--accent)] peer-checked:bg-[var(--accent-soft)]">
+              <i data-lucide="moon" class="w-4 h-4"></i>
+              <span class="text-sm font-medium">Cozy Cocoa (Dark)</span>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Custom Accent Color -->
+      <div>
+        <span class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-2">Accent Color</span>
+        <div class="flex flex-wrap gap-3">
+          {% for key, opt in accent_options.items() %}
+          <label class="cursor-pointer">
+            <input type="radio" name="accent_color" value="{{ key }}" {{ 'checked' if user_settings.accent_color == key else '' }} class="peer sr-only">
+            <div class="px-3.5 py-2 rounded-full border border-[var(--border-soft)] flex items-center gap-2 text-xs font-medium peer-checked:border-[var(--text-main)] peer-checked:ring-2 peer-checked:ring-[var(--accent)]">
+              <span class="w-4 h-4 rounded-full border border-black/10" style="background-color: {{ opt.hex }};"></span>
+              <span>{{ opt.label }}</span>
+            </div>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Wishlist Currency Symbol</label>
+          <select name="currency_symbol" class="cozy-input w-full px-3.5 py-2 rounded-xl text-sm">
+            {% for sym in ['$', '€', '£', '¥', 'Rp', '₩'] %}
+            <option value="{{ sym }}" {{ 'selected' if user_settings.currency_symbol == sym else '' }}>{{ sym }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Evening Journal Reminder Time</label>
+          <input type="time" name="reminder_time" value="{{ user_settings.reminder_time }}" class="cozy-input w-full px-3.5 py-2 rounded-xl text-sm">
+        </div>
+      </div>
+
+      <div class="space-y-2.5">
+        <label class="flex items-center gap-2.5 text-sm text-[var(--text-main)] cursor-pointer">
+          <input type="checkbox" name="daily_reminder_enabled" value="1" {{ 'checked' if user_settings.daily_reminder_enabled else '' }} class="accent-[var(--accent)]">
+          <span>Enable daily memory & mood check-in reminder preference</span>
+        </label>
+        <label class="flex items-center gap-2.5 text-sm text-[var(--text-main)] cursor-pointer">
+          <input type="checkbox" name="weekly_summary_enabled" value="1" {{ 'checked' if user_settings.weekly_summary_enabled else '' }} class="accent-[var(--accent)]">
+          <span>Enable weekly lifestyle & mood reflection summary</span>
+        </label>
+      </div>
+
+      <div class="flex justify-end">
+        <button type="submit" class="cozy-btn-primary px-5 py-2 rounded-full text-sm font-medium shadow-sm">
+          Save Preferences
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Security / Password -->
+  <section class="cozy-card p-6 sm:p-7">
+    <h2 class="font-serif text-xl font-semibold text-[var(--text-main)] mb-4">Change Password</h2>
+    <form action="{{ url_for('settings.change_password') }}" method="POST" class="grid sm:grid-cols-3 gap-4 items-end">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div>
+        <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Current Password</label>
+        <input type="password" name="current_password" required class="cozy-input w-full px-3.5 py-2 rounded-xl text-sm">
+      </div>
+      <div>
+        <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">New Password</label>
+        <input type="password" name="new_password" required minlength="6" class="cozy-input w-full px-3.5 py-2 rounded-xl text-sm">
+      </div>
+      <div>
+        <label class="block text-xs font-medium uppercase tracking-wider text-[var(--text-muted)] mb-1">Confirm New Password</label>
+        <input type="password" name="confirm_password" required minlength="6" class="cozy-input w-full px-3.5 py-2 rounded-xl text-sm">
+      </div>
+      <div class="sm:col-span-3 flex justify-end">
+        <button type="submit" class="cozy-btn-secondary px-5 py-2 rounded-full text-sm font-medium">
+          Update Password
+        </button>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

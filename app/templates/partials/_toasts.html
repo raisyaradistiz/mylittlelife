@@ -1,0 +1,25 @@
+<!-- Toast Container -->
+<div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+      <div class="toast-item pointer-events-auto flex items-start gap-3 p-3.5 rounded-2xl border shadow-lg bg-[var(--bg-card)] border-[var(--border-soft)] text-[var(--text-main)] animate-toast-in"
+           data-category="{{ category }}">
+        <div class="mt-0.5 shrink-0">
+          {% if category == 'error' %}
+          <i data-lucide="alert-circle" class="w-4 h-4 text-rose-500"></i>
+          {% elif category == 'success' %}
+          <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600"></i>
+          {% else %}
+          <i data-lucide="sparkles" class="w-4 h-4 text-[var(--accent)]"></i>
+          {% endif %}
+        </div>
+        <p class="text-sm flex-1 leading-snug">{{ message }}</p>
+        <button type="button" class="toast-close text-[var(--text-muted)] hover:text-[var(--text-main)]" aria-label="Dismiss notification">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+</div>
