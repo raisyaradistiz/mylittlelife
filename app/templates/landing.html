@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}A Little Space for Your Life{% endblock %}
+
+{% block auth_content %}
+<div class="landing-page">
+  <header class="landing-nav">
+    <a class="landing-brand" href="{{ url_for('main.index') }}" aria-label="My Little Life home">
+      <span class="brand-mark"><i data-lucide="heart"></i></span>
+      <span>my little <em>life</em></span>
+    </a>
+    <nav class="landing-nav-links" aria-label="Main navigation">
+      <a href="#your-space">Your space</a>
+      <a href="#little-things">The little things</a>
+    </nav>
+    <div class="landing-nav-actions">
+      <a class="landing-signin" href="{{ url_for('auth.login') }}">Sign in</a>
+      <a class="landing-nav-cta" href="{{ url_for('auth.register') }}">Create your space <span>↗</span></a>
+    </div>
+  </header>
+
+  <main>
+    <section class="landing-hero" id="your-space">
+      <div class="hero-copy">
+        <div class="hero-eyebrow"><span class="eyebrow-sparkle">✳</span> A softer place to keep it all</div>
+        <h1>Your life is made of <span>little things.</span></h1>
+        <p class="hero-description">The book you want to remember. The place you want to visit. The version of you you’re becoming. Give all of it a little space of its own.</p>
+        <div class="hero-actions">
+          <a class="hero-primary" href="{{ url_for('auth.register') }}">Make it yours <span>→</span></a>
+          <a class="hero-secondary" href="{{ url_for('auth.login') }}">I already have a space</a>
+        </div>
+        <div class="hero-note"><span class="note-heart">♡</span> Just for you, at your own pace.</div>
+      </div>
+
+      <div class="hero-art" aria-label="A little scrapbook of memories, plans and things to love">
+        <div class="art-sun"></div>
+        <div class="art-orbit orbit-one"></div>
+        <div class="art-orbit orbit-two"></div>
+        <div class="memory-card">
+          <div class="memory-image">
+            <svg viewBox="0 0 360 225" role="img" aria-label="A quiet seaside sunset illustration">
+              <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#e9c7be"/><stop offset="1" stop-color="#f6e5cd"/></linearGradient></defs>
+              <rect width="360" height="225" fill="url(#sky)"/><circle cx="252" cy="82" r="35" fill="#f7dca9"/>
+              <path d="M0 135 Q62 115 117 137 T230 132 T360 127 V225 H0Z" fill="#a9b6a0"/>
+              <path d="M0 155 Q65 137 132 157 T260 151 T360 150 V225 H0Z" fill="#788f83"/>
+              <path d="M0 187 Q78 178 151 190 T287 184 T360 187 V225 H0Z" fill="#58786f"/>
+              <path d="M252 116 l-4 58 M246 133 l-22 18 M250 146 l21 17 M248 159 l-18 16" stroke="#4d6254" stroke-width="5" stroke-linecap="round"/>
+              <path d="M252 116 q-3-18-18-19 q2 17 18 19 M252 119 q8-19 23-16 q-5 16-23 16" fill="#788f70"/>
+              <path d="M0 202 Q90 197 180 204 T360 199" fill="none" stroke="#dfc7aa" stroke-width="2" opacity=".8"/>
+            </svg>
+          </div>
+          <div class="memory-caption"><span class="caption-date">A DAY TO KEEP</span><span class="caption-title">Somewhere by the sea</span><span class="caption-subtitle">A little memory, saved gently.</span></div>
+          <span class="memory-tape"></span>
+        </div>
+        <div class="mood-float"><span class="mood-face">☺</span><span><small>TODAY, I FEEL</small><strong>A little more at peace</strong></span><span class="mood-sparkle">✳</span></div>
+        <div class="wish-float"><span class="wish-icon">♡</span><span><small>ON MY LITTLE LIST</small><strong>Take a pottery class</strong></span><span class="wish-check">↗</span></div>
+        <div class="art-flower flower-a">✿</div><div class="art-flower flower-b">✳</div>
+        <span class="art-label">your days, collected</span>
+      </div>
+      <div class="hero-bottom-line"><span>COLLECT THE MOMENTS</span><span class="bottom-line-dash"></span><span>KEEP WHAT MATTERS</span><span class="bottom-line-heart">♡</span></div>
+    </section>
+
+    <section class="little-things" id="little-things">
+      <div class="section-intro"><span class="section-kicker">A HOME FOR ALL OF IT</span><h2>All the pieces of <em>you.</em></h2><p>Not a productivity project. Just a lovely place for the things you don’t want to lose track of.</p></div>
+      <div class="feature-grid">
+        <article class="feature-card feature-memory"><span class="feature-icon"><i data-lucide="book-heart"></i></span><span class="feature-count">01 — REMEMBER</span><h3>Days worth keeping</h3><p>Save your stories, photos, and the small details that make a day yours.</p><span class="feature-doodle">✳</span></article>
+        <article class="feature-card feature-collection"><span class="feature-icon"><i data-lucide="layers-2"></i></span><span class="feature-count">02 — GATHER</span><h3>Things you love</h3><p>Collect the books, places, recipes, and little finds you want close by.</p><span class="feature-doodle">♡</span></article>
+        <article class="feature-card feature-wishlist"><span class="feature-icon"><i data-lucide="sparkles"></i></span><span class="feature-count">03 — BECOMING</span><h3>Things you’re dreaming of</h3><p>Keep your wishes and gentle plans where you can watch them grow.</p><span class="feature-doodle">✿</span></article>
+      </div>
+    </section>
+
+    <section class="landing-invite">
+      <span class="invite-heart">♡</span><p>You don’t have to have it all figured out.</p><h2>Start with a little <em>space.</em></h2>
+      <a class="hero-primary" href="{{ url_for('auth.register') }}">Create your little life <span>→</span></a>
+      <span class="invite-footnote">A quiet corner of the internet, just for you.</span>
+    </section>
+  </main>
+  <footer class="landing-footer"><a class="landing-brand" href="{{ url_for('main.index') }}"><span class="brand-mark"><i data-lucide="heart"></i></span><span>my little <em>life</em></span></a><span>Made for the moments that make you, you. <span class="footer-heart">♡</span></span><a href="{{ url_for('auth.login') }}">Your space awaits ↗</a></footer>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<style>
+.landing-page{--ink:#463b35;--muted:#81756b;--cream:#f8f4ee;--card:#fffdf9;--rose:#d8a6a6;--rose-soft:#efdada;--sage:#83917b;--line:#e9dfd3;background:var(--cream);color:var(--ink);font-family:"DM Sans",sans-serif;overflow:hidden}.landing-nav{height:84px;padding:0 max(5vw,24px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(116,96,82,.1);background:rgba(248,244,238,.9)}.landing-brand{display:inline-flex;align-items:center;gap:11px;color:var(--ink);text-decoration:none;font-family:"Playfair Display",Georgia,serif;font-size:20px;font-weight:600;letter-spacing:-.6px}.landing-brand em{font-weight:500;color:#a57979}.brand-mark{width:38px;height:38px;border-radius:14px;background:var(--rose-soft);display:grid;place-items:center;color:#826b5d}.brand-mark svg{width:19px;height:19px;stroke-width:1.8}.landing-nav-links,.landing-nav-actions{display:flex;align-items:center;gap:34px}.landing-nav-links a,.landing-signin,.landing-footer>a:last-child{color:#74685d;text-decoration:none;font-size:13px}.landing-nav-links a:hover,.landing-signin:hover{color:#a57979}.landing-nav-actions{gap:24px}.landing-nav-cta{padding:12px 18px;background:#51463f;color:#fffaf4;border-radius:999px;text-decoration:none;font-size:12px;box-shadow:0 4px 12px #51463f18}.landing-nav-cta span{margin-left:9px;color:#efdada}.landing-hero{position:relative;min-height:626px;padding:68px max(7.6vw,32px) 31px;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:2vw;isolation:isolate}.landing-hero:before{content:"";position:absolute;z-index:-2;width:670px;height:670px;border-radius:50%;background:radial-gradient(circle,#f0e4dc 0%,#f3eae1 54%,transparent 71%);right:4%;top:-33%;opacity:.9}.hero-copy{max-width:565px;padding-bottom:33px;z-index:1}.hero-eyebrow,.section-kicker{font-size:10px;letter-spacing:2.2px;font-weight:600;color:#8b8e78}.eyebrow-sparkle{font-size:17px;color:#c09187;margin-right:8px;vertical-align:-1px}.hero-copy h1{font-family:"Playfair Display",Georgia,serif;font-weight:500;letter-spacing:-2.4px;font-size:clamp(47px,5vw,72px);line-height:1.08;margin:23px 0 20px;max-width:580px}.hero-copy h1 span{display:block;font-style:italic;color:#9a7772}.hero-description{font-size:15px;line-height:1.95;color:#766c62;max-width:455px}.hero-actions{display:flex;align-items:center;gap:25px;margin-top:31px;flex-wrap:wrap}.hero-primary{display:inline-flex;align-items:center;gap:27px;background:#51463f;color:#fffaf4;text-decoration:none;padding:16px 21px 16px 24px;border-radius:999px;font-size:13px;font-weight:500;box-shadow:0 7px 17px #51463f21;transition:transform .2s,box-shadow .2s}.hero-primary:hover{transform:translateY(-2px);box-shadow:0 10px 20px #51463f2b}.hero-primary span{font-size:18px;color:#efdada}.hero-secondary{font-size:12px;text-decoration:none;color:#75685f;border-bottom:1px solid #c8b7a8;padding:8px 0}.hero-secondary:hover{color:#9a7772;border-color:#9a7772}.hero-note{margin-top:30px;color:#8d8177;font-family:"Playfair Display",serif;font-style:italic;font-size:13px}.note-heart{color:#c28e8e;font-size:19px;margin-right:8px;vertical-align:-2px}.hero-art{position:relative;height:470px;max-width:520px;width:100%;justify-self:end}.art-sun{position:absolute;width:330px;height:330px;border-radius:50%;background:#f0dfd1;right:9%;top:34px}.art-orbit{position:absolute;border:1px solid #cfb6a44c;border-radius:50%;transform:rotate(-23deg)}.orbit-one{width:410px;height:280px;right:1%;top:65px}.orbit-two{width:365px;height:430px;right:8%;top:-10px;transform:rotate(31deg)}.memory-card{position:absolute;width:280px;padding:9px 9px 16px;background:#fffdf9;border:1px solid #e7dacc;border-radius:5px;box-shadow:0 17px 45px #66524622;left:18%;top:69px;transform:rotate(-7deg);z-index:2}.memory-image{height:165px;border-radius:2px;overflow:hidden}.memory-image svg{width:100%;height:100%;display:block}.memory-caption{display:flex;flex-direction:column;padding:13px 9px 0}.caption-date{font-size:8px;letter-spacing:1.8px;color:#a48379}.caption-title{font-family:"Playfair Display",serif;font-size:19px;color:#51463f;margin-top:4px}.caption-subtitle{font-size:10px;color:#9a8c81;margin-top:3px}.memory-tape{position:absolute;width:64px;height:17px;left:108px;top:-7px;background:#ead8c8a8;transform:rotate(3deg)}.mood-float,.wish-float{position:absolute;z-index:3;background:#fffdf9;border:1px solid #eadfd3;border-radius:15px;box-shadow:0 9px 24px #66524618;display:flex;align-items:center;gap:11px;padding:12px 14px}.mood-float{right:-2%;top:48px;transform:rotate(3deg)}.mood-face{width:31px;height:31px;border-radius:50%;display:grid;place-items:center;background:#f4e4d3;color:#9d776c;font-size:20px}.mood-float small,.wish-float small{display:block;font-size:7px;letter-spacing:1.2px;color:#a18e7e;margin-bottom:4px}.mood-float strong,.wish-float strong{font-family:"Playfair Display",serif;font-size:11px;font-weight:500;color:#5b5049}.mood-sparkle{color:#9aa388;font-size:17px;margin-left:3px}.wish-float{left:8%;bottom:41px;transform:rotate(4deg)}.wish-icon{width:32px;height:32px;border-radius:11px;background:#f2e0df;display:grid;place-items:center;color:#a57979;font-size:21px}.wish-check{font-size:16px;color:#9aa388;margin-left:9px}.art-flower{position:absolute;color:#9ca58e}.flower-a{font-size:38px;right:9%;bottom:68px;transform:rotate(15deg)}.flower-b{font-size:21px;left:10%;top:42px;color:#c99a8e}.art-label{position:absolute;right:13%;bottom:18px;font-family:"Playfair Display",serif;font-size:11px;font-style:italic;color:#8e8378}.hero-bottom-line{grid-column:1/-1;display:flex;align-items:center;gap:15px;color:#a09489;font-size:8px;letter-spacing:1.8px;margin-top:-5px}.bottom-line-dash{height:1px;background:#d9cbbd;flex:1}.bottom-line-heart{font-family:Georgia,serif;font-size:20px;color:#b88d88;margin-left:4px}.little-things{padding:82px max(7.6vw,32px) 90px;background:#fffdf9;border-top:1px solid #eee5db}.section-intro{text-align:center;max-width:520px;margin:0 auto 39px}.section-kicker{color:#9b8372}.section-intro h2,.landing-invite h2{font-family:"Playfair Display",Georgia,serif;font-size:clamp(32px,4vw,46px);font-weight:500;letter-spacing:-1.2px;margin:12px 0}.section-intro h2 em,.landing-invite h2 em{color:#a57979;font-weight:500}.section-intro p{font-size:13px;line-height:1.8;color:#857970}.feature-grid{max-width:1040px;margin:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:17px}.feature-card{position:relative;overflow:hidden;min-height:206px;border:1px solid #eee5db;border-radius:16px;padding:22px 23px;background:#fbf7f1}.feature-collection{background:#f7f6f0}.feature-wishlist{background:#faf1ef}.feature-icon{display:grid;place-items:center;width:38px;height:38px;background:#fffdf9;border:1px solid #eee5db;border-radius:13px;color:#9a7772;margin-bottom:17px}.feature-icon svg{width:18px;height:18px}.feature-count{font-size:8px;letter-spacing:1.5px;color:#9a8c81}.feature-card h3{font-family:"Playfair Display",serif;font-size:19px;font-weight:500;margin:7px 0;color:#51463f}.feature-card p{font-size:11px;line-height:1.7;max-width:245px;color:#857970}.feature-doodle{position:absolute;right:17px;top:13px;color:#d6b7a8;font-size:24px;opacity:.7}.landing-invite{display:flex;align-items:center;flex-direction:column;text-align:center;padding:76px 24px 68px;background:#f1e7dd}.invite-heart{font-family:Georgia,serif;font-size:29px;color:#b98585}.landing-invite>p{color:#81756b;font-family:"Playfair Display",serif;font-style:italic;font-size:14px;margin:12px 0 0}.landing-invite h2{margin:5px 0 22px}.invite-footnote{font-size:10px;color:#978a7f;margin-top:17px}.landing-footer{min-height:74px;padding:16px max(5vw,24px);display:flex;justify-content:space-between;align-items:center;gap:16px;background:#faf7f2}.landing-footer .landing-brand{font-size:16px}.landing-footer .brand-mark{width:30px;height:30px;border-radius:11px}.landing-footer .brand-mark svg{width:15px;height:15px}.landing-footer>span{font-family:"Playfair Display",serif;font-style:italic;color:#92867b;font-size:11px}.landing-footer>a:last-child{font-size:11px}.footer-heart{color:#b98585;font-style:normal}.landing-page .landing-nav,.landing-page .landing-brand,.landing-page a{outline-offset:4px}
+@media(max-width:850px){.landing-nav{height:72px}.landing-nav-links{display:none}.landing-hero{padding-top:54px;grid-template-columns:1fr;gap:0}.hero-copy{max-width:650px;padding-bottom:0}.hero-copy h1{font-size:clamp(48px,9vw,70px)}.hero-art{justify-self:center;width:min(100%,520px);margin-top:15px}.hero-bottom-line{margin-top:-3px}.feature-grid{grid-template-columns:1fr;max-width:520px}.feature-card{min-height:175px}.little-things{padding-top:67px;padding-bottom:72px}}
+@media(max-width:520px){.landing-nav{padding:0 18px}.landing-brand{font-size:17px}.brand-mark{width:34px;height:34px}.landing-nav-actions{gap:12px}.landing-signin{font-size:12px}.landing-nav-cta{font-size:10px;padding:11px 13px}.landing-nav-cta span{margin-left:4px}.landing-hero{padding:47px 23px 25px}.hero-copy h1{font-size:48px;letter-spacing:-1.8px;margin-top:18px}.hero-description{font-size:13px;line-height:1.85}.hero-actions{gap:16px;margin-top:24px}.hero-primary{padding:14px 17px 14px 19px;gap:19px;font-size:12px}.hero-secondary{font-size:11px}.hero-art{height:385px;margin-top:21px;transform:scale(.94);transform-origin:top center;margin-bottom:-20px}.art-sun{width:280px;height:280px;right:7%;top:25px}.orbit-one{width:335px;height:230px;right:0;top:53px}.orbit-two{width:310px;height:365px;right:5%;top:-2px}.memory-card{width:238px;left:13%;top:64px}.memory-image{height:137px}.memory-caption{padding:10px 7px 0}.caption-title{font-size:16px}.mood-float{right:-4%;top:39px;padding:10px}.mood-float strong,.wish-float strong{font-size:10px}.wish-float{left:2%;bottom:31px;padding:10px}.art-label{right:9%;bottom:13px}.flower-a{right:4%;bottom:56px}.hero-bottom-line{gap:9px;font-size:7px;letter-spacing:1.1px}.little-things{padding-left:22px;padding-right:22px}.section-intro p{font-size:12px}.landing-invite{padding:60px 20px}.landing-footer{padding:17px 18px;flex-wrap:wrap}.landing-footer>span{order:3;width:100%;text-align:center}.landing-footer>a:last-child{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.hero-primary{transition:none}}
+</style>
+{% endblock %}
