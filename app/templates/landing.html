@@ -74,7 +74,31 @@
       <span class="invite-footnote">A quiet corner of the internet, just for you.</span>
     </section>
   </main>
-  <footer class="landing-footer"><a class="landing-brand" href="{{ url_for('main.index') }}"><span class="brand-mark"><i data-lucide="heart"></i></span><span>my little <em>life</em></span></a><span>Made for the moments that make you, you. <span class="footer-heart">♡</span></span><a href="{{ url_for('auth.login') }}">Your space awaits ↗</a></footer>
+  <footer class="landing-footer">
+    <div class="landing-footer-main">
+      <div class="landing-footer-signoff">
+        <a class="landing-brand" href="{{ url_for('main.index') }}"><span class="brand-mark"><i data-lucide="heart"></i></span><span>my little <em>life</em></span></a>
+        <p>A little space for the things you love.</p>
+      </div>
+      <nav class="landing-footer-nav" aria-label="Footer navigation">
+        <a href="#your-space">Home</a>
+        <a href="#little-things">Your little things</a>
+        <a href="{{ url_for('auth.login') }}">Sign in</a>
+      </nav>
+      <div class="landing-footer-socials">
+        <span class="footer-social-label">FIND ME ELSEWHERE</span>
+        <div class="footer-social-links">
+          <a href="https://www.instagram.com/rrdstyz" target="_blank" rel="noopener noreferrer" aria-label="Instagram — rrdstyz"><i data-lucide="instagram"></i><span>Instagram</span></a>
+          <a href="https://www.linkedin.com/in/raisyaradistizahra" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn — Raisya Radisti Zahra"><i data-lucide="linkedin"></i><span>LinkedIn</span></a>
+        </div>
+      </div>
+    </div>
+    <div class="landing-footer-bottom">
+      <span>© 2026 My Little Life</span>
+      <span>Made with a little love, for your everyday.</span>
+      <a href="#your-space">Back to top <span>↑</span></a>
+    </div>
+  </footer>
 </div>
 {% endblock %}
 
@@ -84,5 +108,8 @@
 @media(max-width:850px){.landing-nav{height:72px}.landing-nav-links{display:none}.landing-hero{padding-top:54px;grid-template-columns:1fr;gap:0}.hero-copy{max-width:650px;padding-bottom:0}.hero-copy h1{font-size:clamp(48px,9vw,70px)}.hero-art{justify-self:center;width:min(100%,520px);margin-top:15px}.hero-bottom-line{margin-top:-3px}.feature-grid{grid-template-columns:1fr;max-width:520px}.feature-card{min-height:175px}.little-things{padding-top:67px;padding-bottom:72px}}
 @media(max-width:520px){.landing-nav{padding:0 18px}.landing-brand{font-size:17px}.brand-mark{width:34px;height:34px}.landing-nav-actions{gap:12px}.landing-signin{font-size:12px}.landing-nav-cta{font-size:10px;padding:11px 13px}.landing-nav-cta span{margin-left:4px}.landing-hero{padding:47px 23px 25px}.hero-copy h1{font-size:48px;letter-spacing:-1.8px;margin-top:18px}.hero-description{font-size:13px;line-height:1.85}.hero-actions{gap:16px;margin-top:24px}.hero-primary{padding:14px 17px 14px 19px;gap:19px;font-size:12px}.hero-secondary{font-size:11px}.hero-art{height:385px;margin-top:21px;transform:scale(.94);transform-origin:top center;margin-bottom:-20px}.art-sun{width:280px;height:280px;right:7%;top:25px}.orbit-one{width:335px;height:230px;right:0;top:53px}.orbit-two{width:310px;height:365px;right:5%;top:-2px}.memory-card{width:238px;left:13%;top:64px}.memory-image{height:137px}.memory-caption{padding:10px 7px 0}.caption-title{font-size:16px}.mood-float{right:-4%;top:39px;padding:10px}.mood-float strong,.wish-float strong{font-size:10px}.wish-float{left:2%;bottom:31px;padding:10px}.art-label{right:9%;bottom:13px}.flower-a{right:4%;bottom:56px}.hero-bottom-line{gap:9px;font-size:7px;letter-spacing:1.1px}.little-things{padding-left:22px;padding-right:22px}.section-intro p{font-size:12px}.landing-invite{padding:60px 20px}.landing-footer{padding:17px 18px;flex-wrap:wrap}.landing-footer>span{order:3;width:100%;text-align:center}.landing-footer>a:last-child{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.hero-primary{transition:none}}
+.landing-footer{display:block;min-height:0;padding:31px max(5vw,24px) 19px;background:#faf7f2}.landing-footer-main{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:center;gap:24px;padding-bottom:27px}.landing-footer-signoff p{margin:9px 0 0 49px;color:#92867b;font-family:"Playfair Display",serif;font-style:italic;font-size:11px}.landing-footer-nav{display:flex;justify-content:center;gap:clamp(15px,2.5vw,36px)}.landing-footer-nav a{font-size:12px;color:#71665d;text-decoration:none}.landing-footer-nav a:hover,.landing-footer-bottom a:hover{color:#a57979}.landing-footer-socials{justify-self:end}.footer-social-label{display:block;margin-bottom:11px;text-align:right;font-size:8px;letter-spacing:1.7px;color:#a09489}.footer-social-links{display:flex;gap:17px}.footer-social-links a{display:flex;align-items:center;gap:7px;text-decoration:none;color:#6f6259;font-size:11px}.footer-social-links svg{width:16px;height:16px;stroke-width:1.7;color:#8e7770}.landing-footer-bottom{min-height:42px;border-top:1px solid #e9dfd3;padding-top:15px;display:flex;align-items:center;justify-content:space-between;gap:14px;color:#a09489;font-size:10px}.landing-footer-bottom>a{color:#74685d;text-decoration:none}.landing-footer-bottom>a span{margin-left:5px;color:#a57979}
+@media(max-width:850px){.landing-footer-main{grid-template-columns:1fr auto;row-gap:23px}.landing-footer-nav{grid-column:1/-1;grid-row:2;justify-content:flex-start;order:3;padding:15px 0 0;border-top:1px solid #e9dfd3}.landing-footer-socials{grid-column:2;grid-row:1}}
+@media(max-width:520px){.landing-footer{padding:24px 20px 16px}.landing-footer-main{grid-template-columns:1fr auto;gap:21px 8px;padding-bottom:20px}.landing-footer .landing-brand{font-size:15px}.landing-footer-signoff p{margin-left:0;font-size:10px}.landing-footer-socials{grid-column:1/-1;grid-row:2;justify-self:start}.footer-social-label{text-align:left}.footer-social-links{gap:19px}.landing-footer-nav{grid-column:1/-1;grid-row:3;gap:20px;flex-wrap:wrap;padding-top:15px}.landing-footer-nav a{font-size:11px}.landing-footer-bottom{font-size:9px;flex-wrap:wrap}.landing-footer-bottom>span:nth-child(2){order:3;width:100%}}
 </style>
 {% endblock %}
